@@ -126,9 +126,14 @@ export default function ConsultationForm({ serviceName, serviceSlug, whatsAppNum
     <form onSubmit={handleSubmit} className="space-y-5 rounded-[1.5rem] border border-oat/[0.55] bg-cream p-6 sm:p-8" noValidate>
       <input
         type="text"
-        name="company"
+        // Not named "company": browsers autofill fields by name and would fill this trap for real customers.
+        // The request body still sends it as `company` (see api/inquiries.js).
+        name="extra-note-field"
         tabIndex={-1}
         autoComplete="off"
+        data-lpignore="true"
+        data-1p-ignore="true"
+        data-form-type="other"
         className="absolute h-0 w-0 opacity-0"
         aria-hidden="true"
         onChange={updateField("company")}

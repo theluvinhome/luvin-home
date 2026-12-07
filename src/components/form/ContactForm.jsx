@@ -113,9 +113,14 @@ export default function ContactForm({ segments, initialSegment = "" }) {
 
       <input
         type="text"
-        name="company"
+        // Not named "company": browsers autofill fields by name and would fill this trap for real customers.
+        // The request body still sends it as `company` (see api/inquiries.js).
+        name="extra-note-field"
         tabIndex={-1}
         autoComplete="off"
+        data-lpignore="true"
+        data-1p-ignore="true"
+        data-form-type="other"
         className="absolute h-0 w-0 opacity-0"
         aria-hidden="true"
         value={company}
