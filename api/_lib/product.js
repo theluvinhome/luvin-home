@@ -4,6 +4,34 @@ const list = (value, maxItems = 20) => Array.isArray(value) ? value.map((item) =
 const PRODUCT_STATUSES = ['draft', 'active', 'soldOut', 'comingSoon', 'archived']
 const STOCK_STATUSES = ['inStock', 'lowStock', 'preOrder', 'madeToOrder', 'soldOut']
 const IMAGE_URL_MAX = 500
+const TABLE_SIZE_KEYS = ['length', 'width', 'height']
+const TABLE_SIZE_MAX_CM = 500
+const MATERIAL_NOTES_MAX = 4
+
+const isBlank = (value) => value === null || value === undefined || String(value).trim() === ''
+
+/**
+ * Table size in centimetres, for the drawing and the room check on the product page.
+ * All three numbers or none: half a size would draw a wrong table.
+ */
+function tableSizeFrom(value, errors) {
+  if (!value || TABLE_SIZE_KEYS.every((key) => isBlank(value[key]))) return null
+  const size = Object.fromEntries(TABLE_SIZE_KEYS.map((key) => [key, isBlank(value[key]) ? NaN : Number(value[key])]))
+  if (TABLE_SIZE_KEYS.some((key) => !(size[key] >= 1 && size[key] <= TABLE_SIZE_MAX_CM))) {
+    errors.push(`Table size needs length, width and height, each from 1 to ${TABLE_SIZE_MAX_CM} cm. Leave all three empty to hide it.`)
+    return null
+  }
+  return size
+}
+
+function materialNotesFrom(value, errors) {
+  const notes = (Array.isArray(value) ? value : [])
+    .map((note) => ({title: string(note?.title, 80), text: string(note?.text, 400)}))
+    .filter((note) => note.title || note.text)
+  if (notes.length > MATERIAL_NOTES_MAX) errors.push(`Use at most ${MATERIAL_NOTES_MAX} material notes.`)
+  if (notes.some((note) => !note.title || !note.text)) errors.push('Every material note needs both a title and a description.')
+  return notes
+}
 
 /**
  * Pure product validation. The route resolves the collection and writes the row.
@@ -32,6 +60,8 @@ export function validateProductInput(input) {
     if (!mainImageUrl) errors.push('Main image is required for active products.')
     if (!materials.length && !benefits.length) errors.push('Add at least one material or benefit for active products.')
   }
+  const tableSize = tableSizeFrom(input.tableSize, errors)
+  const materialNotes = materialNotesFrom(input.materialNotes, errors)
   if (errors.length) return {errors}
 
   const product = {
@@ -51,6 +81,13 @@ export function validateProductInput(input) {
     stockStatus: STOCK_STATUSES.includes(input.stockStatus) ? input.stockStatus : 'inStock',
     madeToOrder: Boolean(input.madeToOrder),
     leadTime: string(input.leadTime, 180),
+    // Optional product-page details: each part of the page shows only when its field is filled.
+    tableSize,
+    seats: string(input.seats, 40),
+    materialNotes,
+    deliveryNotes: string(input.deliveryNotes, 300),
+    assemblyInformation: string(input.assemblyInformation, 300),
+    warranty: string(input.warranty, 300),
     whatsAppMessage: string(input.whatsAppMessage, 300),
     collection: collectionId ? {id: collectionId} : null,
     mainImage: mainImageUrl

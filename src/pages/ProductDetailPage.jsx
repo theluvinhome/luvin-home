@@ -5,11 +5,15 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, Heart, Maximize2, Message
 import Breadcrumb from "../components/Breadcrumb";
 import CatalogProductCard from "../components/CatalogProductCard";
 import ProductVisualPlaceholder from "../components/ProductVisualPlaceholder";
+import MaterialNotes from "../components/product/MaterialNotes";
+import RoomFit from "../components/product/RoomFit";
+import ServiceNotes from "../components/product/ServiceNotes";
 import { createWhatsAppLink } from "../config/contact";
 import { SHOW_WISHLIST_COMPARE } from "../config/features";
 import { askMessage } from "../lib/ask";
 import { step, useScrollReveal } from "../hooks/useScrollReveal";
 import { erpStockInfo, erpVariants, hasColourLabels, imageIndexForVariant, variantForImage } from "../lib/erpVariants";
+import { usableTableSize } from "../lib/roomFit";
 import { productSlug } from "../lib/slug";
 import { useSavedProducts } from "../context/SavedProductsContext";
 
@@ -156,6 +160,8 @@ export default function ProductDetailPage() {
   const [activeImage, setActiveImage] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [selectedSku, setSelectedSku] = useState(null);
+  // The visitor's dining area in cm; null until they set it, so an untouched default is never sent.
+  const [room, setRoom] = useState(null);
   const { isWishlisted, toggleWishlist, isCompared, toggleCompare, compareFull } = useSavedProducts();
   useScrollReveal();
 
@@ -194,7 +200,7 @@ export default function ProductDetailPage() {
     ? erp.allSoldOut
     : product.status === "soldOut" || product.stockStatus === "soldOut";
   const isComingSoon = product.status === "comingSoon";
-  const message = askMessage(product, selectedVariant?.colour);
+  const message = askMessage(product, selectedVariant?.colour, room);
 
   // A colour chip shows the photo marked with that colour; a photo marked with a colour selects its chip.
   // Only explicit `colour` marks on the photos are used (see variantForImage); without them nothing moves.
@@ -210,6 +216,15 @@ export default function ProductDetailPage() {
   };
   const whatsAppLink = createWhatsAppLink(message, siteSettings.whatsAppNumber);
   const specs = buildSpecs(product);
+  // Optional details from /admin: each part shows only when it is filled.
+  const tableSize = usableTableSize(product);
+  const facts = [
+    tableSize && ["Top", `${tableSize.length} × ${tableSize.width} cm`],
+    tableSize && ["Height", `${tableSize.height} cm`],
+    product.seats && ["Seats", product.seats],
+  ].filter(Boolean);
+  const materialNotes = (product.materialNotes || []).filter((note) => note?.title && note?.text);
+  const serviceNotes = [["Delivery", product.deliveryNotes], ["Assembly", product.assemblyInformation], ["Warranty", product.warranty]].filter(([, text]) => text);
   const wishlisted = isWishlisted(slug);
   const compared = isCompared(slug);
   const compareDisabled = !compared && compareFull;
@@ -306,6 +321,17 @@ export default function ProductDetailPage() {
                 </p>
               )}
 
+              {facts.length > 0 && (
+                <dl className="fade-up mt-8 flex flex-wrap justify-between gap-x-6 gap-y-4 border-y border-oat py-5" style={step(3)}>
+                  {facts.map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-[0.92rem] text-umber">{label}</dt>
+                      <dd className="font-display lining-nums text-[1.6rem] font-medium leading-tight text-cocoa">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
               {showColours && (
                 <div className="fade-up mt-9" style={step(3)}>
                   <h2 className="eyebrow !text-[0.7rem]">Color options</h2>
@@ -340,11 +366,12 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-              <div className="fade-up mt-9 flex flex-wrap gap-3" style={step(4)}>
+              <div className="fade-up mt-9 flex flex-wrap gap-x-6 gap-y-3" style={step(4)}>
                 <a href={whatsAppLink} target="_blank" rel="noopener noreferrer" className="btn-primary">
                   <MessageCircle size={17} aria-hidden="true" />
                   {isComingSoon ? "Notify Me via WhatsApp" : "Ask on WhatsApp"}
                 </a>
+                {tableSize && <a href="#room-fit" className="link-gold self-center">Check if it fits your room</a>}
                 {SHOW_WISHLIST_COMPARE && (
                   <>
                     <button
@@ -400,6 +427,10 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </section>
+
+      {tableSize && <RoomFit size={tableSize} room={room} onRoomChange={setRoom} whatsAppLink={whatsAppLink} />}
+      {materialNotes.length > 0 && <MaterialNotes notes={materialNotes} image={images[0]} closeUp={Boolean(tableSize)} />}
+      {serviceNotes.length > 0 && <ServiceNotes notes={serviceNotes} />}
 
       {related.length > 0 && (
         <section className="section-shell bg-linen" aria-labelledby="related-heading">

@@ -55,3 +55,43 @@ test('the colour a main photo shows survives a save, and is absent when not set'
   assert.equal(withColour.product.mainImage.colour, 'Stone Grey')
   assert.equal('colour' in validateProductInput(activeProduct).product.mainImage, false)
 })
+
+test('product-page details are kept, with table sizes stored as numbers', () => {
+  const {product, errors} = validateProductInput({
+    ...activeProduct,
+    tableSize: {length: '131', width: 71, height: '75'},
+    seats: ' 4 people ',
+    materialNotes: [{title: 'Sintered stone', text: 'Wipe with a damp cloth.'}, {title: '', text: ''}],
+    deliveryNotes: 'Across Indonesia', assemblyInformation: 'Included', warranty: '1 year',
+  })
+  assert.equal(errors, undefined)
+  assert.deepEqual(product.tableSize, {length: 131, width: 71, height: 75})
+  assert.equal(product.seats, '4 people')
+  assert.deepEqual(product.materialNotes, [{title: 'Sintered stone', text: 'Wipe with a damp cloth.'}])
+  assert.deepEqual([product.deliveryNotes, product.assemblyInformation, product.warranty], ['Across Indonesia', 'Included', '1 year'])
+})
+
+test('a product without the new details still saves, and cleared details are stored empty', () => {
+  const plain = validateProductInput(activeProduct)
+  const cleared = validateProductInput({...activeProduct, tableSize: {length: '', width: '', height: ''}, materialNotes: []})
+  for (const {product, errors} of [plain, cleared]) {
+    assert.equal(errors, undefined)
+    assert.equal(product.tableSize, null)
+    assert.deepEqual(product.materialNotes, [])
+    assert.equal(product.warranty, '')
+  }
+})
+
+test('a partial or impossible table size is rejected', () => {
+  for (const tableSize of [{length: 131, width: 71}, {length: 131, width: 0, height: 75}, {length: 'long', width: 71, height: 75}, {length: 501, width: 71, height: 75}]) {
+    const {errors} = validateProductInput({...activeProduct, tableSize})
+    assert.equal(errors?.length, 1, JSON.stringify(tableSize))
+    assert.match(errors[0], /Table size/)
+  }
+})
+
+test('material notes need a title and a description, four at most', () => {
+  assert.match(validateProductInput({...activeProduct, materialNotes: [{title: 'Stone', text: ''}]}).errors[0], /both a title/)
+  const five = Array.from({length: 5}, () => ({title: 'Stone', text: 'Text'}))
+  assert.match(validateProductInput({...activeProduct, materialNotes: five}).errors[0], /at most 4/)
+})

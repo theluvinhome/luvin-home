@@ -678,3 +678,24 @@ test('stripLegacyPrices removes every price and nothing else', () => {
   assert.equal('price' in data, true, 'the input is not modified')
   assert.deepEqual(stripLegacyPrices({name: 'Y'}), {name: 'Y'})
 })
+
+test('the optional product-page details survive an ERP sync and an admin edit', async () => {
+  const details = {
+    tableSize: {length: 131, width: 71, height: 75}, seats: '4 people',
+    materialNotes: [{title: 'Stone', text: 'Wipe clean.'}],
+    deliveryNotes: 'Across Indonesia', assemblyInformation: 'Ask us', warranty: '1 year',
+  }
+  const row = websiteRow()
+  const store = fakeStore([{...row, data: {...row.data, ...details}}])
+  const res = await run(payload([erpProduct({websiteProductId: 'product-aurelia', name: 'Renamed in ERP'})]), store)
+  assert.equal(res.json.updated, 1)
+  const synced = store.rows.get('product-aurelia').data
+  assert.equal(synced.name, 'Renamed in ERP')
+  const {product, errors} = validateProductInput(lockErpFields(synced, synced))
+  assert.equal(errors, undefined)
+  const edited = mergeAdminEdit(synced, product)
+  for (const [key, value] of Object.entries(details)) {
+    assert.deepEqual(clone(synced[key]), clone(value), `sync: ${key}`)
+    assert.deepEqual(clone(edited[key]), clone(value), `edit: ${key}`)
+  }
+})
