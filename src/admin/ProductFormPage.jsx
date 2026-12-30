@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useState} from 'react'
-import {Archive, ArrowLeft, ImagePlus, LoaderCircle, Save, Send, Trash2} from 'lucide-react'
+import {Archive, ArrowLeft, ImagePlus, LoaderCircle, Plus, Save, Send, Trash2} from 'lucide-react'
 import {adminRequest, formatDate} from './adminApi'
 import {AdminLink, navigateAdmin} from './AdminApp'
 import {ErrorState} from './DashboardPage'
@@ -9,10 +9,12 @@ const emptyProduct = {
   collection: null, shortDescription: '', productStory: '', colors: [],
   dimensions: '', weight: '', materials: [], benefits: [], stockStatus: 'inStock', madeToOrder: false,
   leadTime: '', whatsAppMessage: '', mainImage: null,
+  tableSize: null, seats: '', materialNotes: [], deliveryNotes: '', assemblyInformation: '', warranty: '',
 }
 
 const toLines = (value) => Array.isArray(value) ? value.join('\n') : ''
 const fromLines = (value) => value.split(/\n|,/).map((item) => item.trim()).filter(Boolean)
+const MAX_MATERIAL_NOTES = 4
 const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 96)
 
 function Field({label, hint = '', children, wide = false}) { return <label className={`admin-field ${wide ? 'is-wide' : ''}`}><span>{label}</span>{children}{hint && <small>{hint}</small>}</label> }
@@ -42,6 +44,9 @@ export function ProductFormPage({id = null}) {
   }, [dirty])
 
   const update = (field, value) => { setProduct((current) => ({...current, [field]: value})); setDirty(true); setState((current) => ({...current, error: '', success: ''})) }
+  const materialNotes = Array.isArray(product.materialNotes) ? product.materialNotes : []
+  const updateTableSize = (key, value) => update('tableSize', {...product.tableSize, [key]: value})
+  const updateNote = (index, key, value) => update('materialNotes', materialNotes.map((note, position) => position === index ? {...note, [key]: value} : note))
   const imageUrl = product.mainImage?.url || product.mainImage?.image?.asset?.url || ''
   // ERP-managed products get name, SKUs, colours, prices and stock from the ERP; the server ignores edits to them.
   const erpManaged = Boolean(product.erp?.produkId)
@@ -113,6 +118,23 @@ export function ProductFormPage({id = null}) {
                 <small>{erpNote}{product.erp.syncedAt ? ` · last synced ${formatDate(product.erp.syncedAt)}` : ''}</small></div>
             : <Field label="Colors / variants" hint="One per line." wide><textarea rows={4} value={toLines(product.colors)} onChange={(event) => update('colors', fromLines(event.target.value))}/></Field>}
           <Field label="Benefits" hint="One per line." wide><textarea rows={4} value={toLines(product.benefits)} onChange={(event) => update('benefits', fromLines(event.target.value))}/></Field>
+        </div></section>
+        <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">TABLE SIZE</p><h2>Size & seats</h2><p className="admin-section-hint">Rectangular tables only. Fill in all three sizes to show the drawing and the room check, or leave them empty to hide both.</p></div><div className="admin-form-grid">
+          {[['length', 'Length (cm)'], ['width', 'Width (cm)'], ['height', 'Height (cm)']].map(([key, label]) => <Field key={key} label={label}><input type="number" min="1" max="500" step="any" value={product.tableSize?.[key] ?? ''} onChange={(event) => updateTableSize(key, event.target.value)}/></Field>)}
+          <Field label="Seats" hint="For example: 4 people"><input maxLength={40} value={product.seats || ''} onChange={(event) => update('seats', event.target.value)}/></Field>
+        </div></section>
+        <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">MATERIAL NOTES</p><h2>What it is made of</h2><p className="admin-section-hint">Explain up to {MAX_MATERIAL_NOTES} materials. Write only what the supplier has confirmed.</p></div>
+          {materialNotes.map((note, index) => <div className="admin-material-note" key={index}>
+            <Field label={`Material ${index + 1}`}><input maxLength={80} value={note.title || ''} onChange={(event) => updateNote(index, 'title', event.target.value)}/></Field>
+            <Field label="Description"><textarea rows={3} maxLength={400} value={note.text || ''} onChange={(event) => updateNote(index, 'text', event.target.value)}/></Field>
+            <button type="button" className="admin-secondary-button" onClick={() => update('materialNotes', materialNotes.filter((_, position) => position !== index))}><Trash2 size={14}/> Remove material {index + 1}</button>
+          </div>)}
+          {materialNotes.length < MAX_MATERIAL_NOTES && <button type="button" className="admin-secondary-button" onClick={() => update('materialNotes', [...materialNotes, {title: '', text: ''}])}><Plus size={14}/> Add material</button>}
+        </section>
+        <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">SERVICE</p><h2>Delivery, assembly & warranty</h2><p className="admin-section-hint">An empty field is not shown on the website.</p></div><div className="admin-form-grid">
+          <Field label="Delivery" wide><textarea rows={2} maxLength={300} value={product.deliveryNotes || ''} onChange={(event) => update('deliveryNotes', event.target.value)}/></Field>
+          <Field label="Assembly" wide><textarea rows={2} maxLength={300} value={product.assemblyInformation || ''} onChange={(event) => update('assemblyInformation', event.target.value)}/></Field>
+          <Field label="Warranty" wide><textarea rows={2} maxLength={300} value={product.warranty || ''} onChange={(event) => update('warranty', event.target.value)}/></Field>
         </div></section>
       </div>
       <aside className="admin-form-aside">

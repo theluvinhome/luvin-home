@@ -4,6 +4,8 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import FloatingWhatsApp from "./FloatingWhatsApp";
 import { createWhatsAppLink } from "../config/contact";
+import { askMessage } from "../lib/ask";
+import { productSlug } from "../lib/slug";
 import { useCmsContent, useHomepageSeo } from "../hooks/useCmsContent";
 import { useCanonicalUrl } from "../hooks/useCanonicalUrl";
 import { SavedProductsProvider } from "../context/SavedProductsContext";
@@ -46,6 +48,10 @@ export default function Layout() {
 
   const { siteSettings, collections } = data;
   const whatsAppLink = createWhatsAppLink(siteSettings.defaultWhatsAppMessage, siteSettings.whatsAppNumber);
+  // On a product page the phone bar asks about that product instead of the collection in general.
+  const productPage = pathname.match(/^\/products\/([^/]+)\/?$/);
+  const product = productPage && data.products.find((item) => productSlug(item) === productPage[1]);
+  const floatingLink = product ? createWhatsAppLink(askMessage(product), siteSettings.whatsAppNumber) : whatsAppLink;
 
   useHomepageSeo(siteSettings);
   useCanonicalUrl();
@@ -57,7 +63,7 @@ export default function Layout() {
         <Outlet context={data} />
       </main>
       <Footer siteSettings={siteSettings} whatsAppLink={whatsAppLink} />
-      <FloatingWhatsApp whatsAppLink={whatsAppLink} />
+      <FloatingWhatsApp whatsAppLink={floatingLink} />
       {import.meta.env.DEV && <DevDataToggle />}
     </SavedProductsProvider>
   );

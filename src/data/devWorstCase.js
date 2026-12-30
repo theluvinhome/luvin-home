@@ -7,6 +7,8 @@
  * Guarded by import.meta.env.DEV in Layout.jsx, so a production build drops it.
  */
 
+import { products } from "./products";
+
 const base = {
   currency: "IDR",
   colors: [],
@@ -14,6 +16,48 @@ const base = {
   benefits: ["A considered piece for everyday rooms."],
   palette: ["#7A8060", "#B86F4D", "#827D75"],
 };
+
+const PHOTO = "https://iygaodkcvmnhodyephjc.supabase.co/storage/v1/object/public/content/image-9a1abab1220c2e41d59b1def2734f50a6ffb7275-1024x1536-jpg-9a1abab1220c2e41d59b1def2734f50a6ffb7275-1024x1536-1024.webp";
+
+/** The optional product-page details: every field filled, some filled, and the longest values allowed. SAMPLE DATA, not facts. */
+export const productDetailExamples = [
+  {
+    ...base,
+    name: "Details Complete Table",
+    category: "Dining Collection",
+    dimensions: "131 x 71 x 75 cm",
+    shortDescription: "A marble-look stone table for everyday meals.",
+    mainImageUrl: PHOTO,
+    tableSize: { length: 131, width: 71, height: 75 },
+    seats: "4 people",
+    materialNotes: [
+      { title: "9 mm sintered stone top", text: "Sample text. Wipe it with a soft damp cloth after meals." },
+      { title: "Solid rubber wood frame", text: "Sample text about the frame." },
+    ],
+    deliveryNotes: "Sample delivery text.",
+    assemblyInformation: "Sample assembly text.",
+    warranty: "Sample warranty text.",
+    erp: { variants: [{ sku: "DEV-1", colour: "Carrara White Marble", available: true }] },
+  },
+  {
+    ...base,
+    name: "Details Partial Table",
+    category: "Dining Collection",
+    dimensions: "131 x 71 x 75 cm",
+    mainImageUrl: PHOTO,
+    tableSize: { length: 131, width: 71, height: 75 },
+    warranty: "Sample warranty text.",
+  },
+  {
+    ...base,
+    name: "Details Longest Table",
+    category: "Dining Collection",
+    tableSize: { length: 300, width: 110, height: 105 },
+    seats: "Up to 10 people, 12 with the bench seat",
+    materialNotes: Array.from({ length: 4 }, (_, i) => ({ title: `Material ${i + 1} with a considerably longer name than usual here`, text: "Sample text that fills the field. ".repeat(12).trim() })),
+    deliveryNotes: "Sample delivery text that fills the field. ".repeat(7).trim(),
+  },
+];
 
 /** Six products. Each row carries a different failure, as real data does. */
 export const worstCaseProducts = [
@@ -89,6 +133,8 @@ export function getScenarioContent(scenario) {
       return { products: [], collections: worstCaseCollections };
     case "one":
       return { products: worstCaseProducts.slice(0, 1), collections: worstCaseCollections };
+    case "details":
+      return { products: [...productDetailExamples, ...products], collections: worstCaseCollections };
     case "many":
       return { products: makeManyProducts(1000), collections: worstCaseCollections };
     default:
@@ -101,5 +147,6 @@ export const SCENARIOS = [
   { id: "worst", label: "Worst case" },
   { id: "empty", label: "Empty" },
   { id: "one", label: "One" },
+  { id: "details", label: "Details" },
   { id: "many", label: "1,000 rows" },
 ];

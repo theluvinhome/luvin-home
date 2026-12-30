@@ -1,13 +1,19 @@
+import { metres } from "./roomFit.js";
+
 /**
  * WhatsApp message for "Ask on WhatsApp". The website shows no prices, so this is how a visitor
  * asks for one. The product's own message (set in /admin) wins over the default sentence. A chosen colour is appended on the detail page.
  * @param {{name?: string, whatsAppMessage?: string}} product
  * @param {string} [colour]
+ * @param {{width: number, length: number} | null} [room] dining area in cm, only when the visitor set it
  */
-export function askMessage(product, colour = "") {
+export function askMessage(product, colour = "", room = null) {
   const name = String(product?.name ?? "").trim() || "product";
   const own = String(product?.whatsAppMessage ?? "").trim();
   const base = own ? own : `Hello Luvin Home, I would like to ask about the ${name}.`;
   const chosen = String(colour ?? "").trim();
-  return chosen ? `${base} I'm interested in the ${chosen} colour.` : base;
+  const parts = [base];
+  if (chosen) parts.push(`I'm interested in the ${chosen} colour.`);
+  if (room) parts.push(`My dining area is ${metres(room.width)} x ${metres(room.length)}.`);
+  return parts.join(" ");
 }
