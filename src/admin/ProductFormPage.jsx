@@ -3,6 +3,7 @@ import {Archive, ArrowLeft, ImagePlus, LoaderCircle, Plus, Save, Send, Trash2} f
 import {adminRequest, formatDate} from './adminApi'
 import {AdminLink, navigateAdmin} from './AdminApp'
 import {ErrorState} from './DashboardPage'
+import {fromLines, toLines} from '../lib/lines'
 
 const emptyProduct = {
   name: '', slug: '', sku: '', status: 'draft', featured: false, displayOrder: 100,
@@ -12,8 +13,6 @@ const emptyProduct = {
   tableSize: null, seats: '', materialNotes: [], deliveryNotes: '', assemblyInformation: '', warranty: '',
 }
 
-const toLines = (value) => Array.isArray(value) ? value.join('\n') : ''
-const fromLines = (value) => value.split(/\n|,/).map((item) => item.trim()).filter(Boolean)
 const MAX_MATERIAL_NOTES = 4
 const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 96)
 
