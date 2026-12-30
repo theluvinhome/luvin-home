@@ -6,6 +6,7 @@ import CatalogProductCard from "../components/CatalogProductCard";
 import { step, useScrollReveal } from "../hooks/useScrollReveal";
 import { formatProductCount } from "../lib/format";
 import { pageWindow } from "../lib/pagination";
+import { isListed } from "../lib/homeProducts";
 import { normalizeSearch } from "../lib/search";
 import { productCategorySlug, productSlug, slugify } from "../lib/slug";
 
@@ -33,7 +34,7 @@ export default function ProductsPage() {
   };
 
   const filtered = useMemo(() => {
-    let list = products.filter((product) => product.status !== "draft" && product.status !== "archived");
+    let list = products.filter(isListed);
 
     if (kategori) list = list.filter((product) => productCategorySlug(product) === kategori);
     if (q.trim()) {

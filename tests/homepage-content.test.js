@@ -77,7 +77,7 @@ test('hero image: https only, null clears, variants are filtered', () => {
 
 test('the editor view only exposes the editable fields', () => {
   const view = homepageEditorView({heroTitle: 'T', faqTitle: 'not editable', intelligenceTitle: 'nope'})
-  assert.deepEqual(Object.keys(view).sort(), ['heroDescription', 'heroEyebrow', 'heroImage', 'heroOverlay', 'heroStyle', 'heroTitle', 'mission', 'segments', 'vision'])
+  assert.deepEqual(Object.keys(view).sort(), ['heroDescription', 'heroEyebrow', 'heroImage', 'heroOverlay', 'heroStyle', 'heroTags', 'heroTitle', 'mission', 'segments', 'vision'])
   assert.equal(view.heroTitle, 'T')
   assert.equal(view.vision, null)
 })
@@ -348,7 +348,7 @@ test('editorial rhythm: one section padding, no scroll-snap, slow staggered reve
 
   const home = readFileSync(new URL('../src/pages/HomePage.jsx', import.meta.url), 'utf8')
   assert.match(home, /min-h-\[calc\(100svh-var\(--header-h\)\)\]/, 'the hero is one full screen below the header')
-  assert.match(home, /min-h-\[80svh\]/, 'the vision is a calm 80svh moment')
+  assert.match(home, /<BeliefSection vision=/, 'the vision and the mission share one dark band')
   assert.match(home, /heroStyle === "fullbleed"/)
   // A landscape photo in a tall arch is scaled to the frame's height, so it needs ~860px of width, not the frame's 416px.
   assert.match(home, /sizes="\(min-width: 1024px\) 860px, 170vw"/, 'the arch hero asks for a sharp enough file')

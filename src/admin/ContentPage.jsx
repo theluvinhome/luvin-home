@@ -4,6 +4,7 @@ import {adminRequest} from './adminApi'
 import {ErrorState} from './DashboardPage'
 import {heroOverlayValue, mission as defaultMission, segments as defaultSegments, splitInitial, vision as defaultVision} from '../data/homeCopy'
 import {fallbackContent} from '../data/fallbackContent'
+import {HeroTagsEditor} from './HeroTagsEditor'
 import './inquiries.css'
 
 const MAX_MISSION_LINES = 8
@@ -21,7 +22,8 @@ const toForm = (saved) => {
     heroTitle: homepage.heroTitle ?? hero.heroTitle,
     heroDescription: homepage.heroDescription ?? hero.heroDescription,
     heroImage: homepage.heroImage || null,
-    heroStyle: homepage.heroStyle === 'fullbleed' ? 'fullbleed' : 'arch',
+    heroStyle: homepage.heroStyle || 'arch',
+    heroTags: homepage.heroTags || [],
     heroOverlay: heroOverlayValue(homepage.heroOverlay),
     vision: homepage.vision ?? defaultVision,
     mission: homepage.mission?.length ? homepage.mission : defaultMission,
@@ -86,7 +88,7 @@ export function ContentPage() {
   const imageUrl = form.heroImage?.url || ''
   return <div className="admin-page admin-product-form-page">
     <div className="admin-page-heading">
-      <div><p className="admin-eyebrow">CONTENT</p><h1>Homepage content.</h1><p>The hero, the vision, the mission and the space cards on the home page.</p></div>
+      <div><p className="admin-eyebrow">CONTENT</p><h1>Homepage content.</h1><p>The hero, the vision, the mission and the spaces on the home page.</p></div>
       <div className="admin-form-actions"><button disabled={busy || !dirty} className="admin-primary-button" onClick={save}>{state.saving ? <LoaderCircle className="admin-spin" size={17}/> : <Save size={16}/>} Save changes</button></div>
     </div>
     {state.error && <div className="admin-alert admin-alert-error">{state.error}</div>}
@@ -95,12 +97,14 @@ export function ContentPage() {
     <div className="admin-form-layout">
       <div className="admin-form-main">
         <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">HERO</p><h2>First impression</h2></div><div className="admin-form-grid">
-          <Field label="Hero style" hint="Arch: text with an arch photo frame. Full-bleed: a large photo behind the text (use it once real photography is in)."><select value={form.heroStyle} onChange={(event) => update('heroStyle', event.target.value)}><option value="arch">Arch</option><option value="fullbleed">Full-bleed</option></select></Field>
+          <Field label="Hero style" hint="Arch: text with an arch photo frame. Full-bleed: a large photo behind the text (use it once real photography is in). Room: a wide photo with product names on it, the text below."><select value={form.heroStyle} onChange={(event) => update('heroStyle', event.target.value)}><option value="arch">Arch</option><option value="fullbleed">Full-bleed</option><option value="room">Room</option></select></Field>
           <Field label="Full-bleed overlay" hint={`Darkness of the veil over a full-bleed photo: ${form.heroOverlay}% (20-60). Only used with the full-bleed style.`}><input type="range" min="20" max="60" step="5" value={form.heroOverlay} onChange={(event) => update('heroOverlay', Number(event.target.value))}/></Field>
-          <Field label="Badge" hint="The small line above the headline."><input maxLength={120} value={form.heroEyebrow} onChange={(event) => update('heroEyebrow', event.target.value)}/></Field>
+          <Field label="Badge" hint="The small line above the headline. Not shown with the Room style."><input maxLength={120} value={form.heroEyebrow} onChange={(event) => update('heroEyebrow', event.target.value)}/></Field>
           <Field label="Headline" wide><input required maxLength={160} value={form.heroTitle} onChange={(event) => update('heroTitle', event.target.value)}/></Field>
           <Field label="Subheadline" wide><textarea rows={3} maxLength={400} value={form.heroDescription} onChange={(event) => update('heroDescription', event.target.value)}/></Field>
         </div></section>
+
+        {form.heroStyle === 'room' && <HeroTagsEditor image={form.heroImage} tags={form.heroTags} onChange={(tags) => update('heroTags', tags)}/>}
 
         <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">VISION</p><h2>Our vision</h2></div><div className="admin-form-grid">
           <Field label="Vision" wide><textarea required rows={4} maxLength={500} value={form.vision} onChange={(event) => update('vision', event.target.value)}/></Field>
@@ -118,8 +122,8 @@ export function ContentPage() {
           {form.mission.length < MAX_MISSION_LINES && <button type="button" className="admin-secondary-button admin-mission-add" onClick={() => update('mission', [...form.mission, ''])}><Plus size={15}/> Add a line</button>}
         </section>
 
-        <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">SPACES</p><h2>Space cards</h2></div>
-          <p className="admin-muted">Each card links to the contact form with that space pre-selected.</p>
+        <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">SPACES</p><h2>Spaces</h2></div>
+          <p className="admin-muted">Each space links to the contact form with that space pre-selected.</p>
           <div className="admin-form-grid">
             {form.segments.map((segment) => <div key={segment.key} className="admin-field is-wide admin-segment-edit">
               <strong>{segment.key.toUpperCase()}</strong>
@@ -133,7 +137,7 @@ export function ContentPage() {
       <aside className="admin-form-aside">
         <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">HERO IMAGE</p><h2>Photography</h2></div>
           {imageUrl
-            ? <div className="admin-image-preview"><img src={imageUrl} alt={form.heroImage?.altText || ''}/><button type="button" onClick={() => update('heroImage', null)}><Trash2 size={15}/> Remove</button></div>
+            ? <div className="admin-image-preview"><img src={imageUrl} alt={form.heroImage?.altText || ''}/><button type="button" onClick={() => { update('heroImage', null); update('heroTags', []) }}><Trash2 size={15}/> Remove</button></div>
             : <label className="admin-image-upload"><ImagePlus size={26}/><strong>{state.uploading ? 'Uploading…' : 'Upload image'}</strong><small>JPG, PNG, or WebP · max 4 MB. Without one the built-in photo is shown.</small><input disabled={state.uploading} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => upload(event.target.files?.[0])}/></label>}
           {form.heroImage && <Field label="Alternative text"><input maxLength={160} value={form.heroImage.altText || ''} onChange={(event) => update('heroImage', {...form.heroImage, altText: event.target.value})}/></Field>}
         </section>

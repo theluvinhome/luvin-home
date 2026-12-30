@@ -5,7 +5,8 @@
 
 export const SEGMENT_KEYS = ['home', 'apartment', 'villa', 'office']
 export const MAX_MISSION_LINES = 8
-export const HERO_STYLES = ['arch', 'fullbleed']
+export const HERO_STYLES = ['arch', 'fullbleed', 'room']
+export const MAX_HERO_TAGS = 3
 export const OVERLAY_MIN = 20
 export const OVERLAY_MAX = 60
 export const OVERLAY_DEFAULT = 40
@@ -19,6 +20,12 @@ export function overlayPercent(value) {
 const IMAGE_URL_MAX = 500
 
 const text = (value, max) => (typeof value === 'string' ? value.replace(/\r\n/g, '\n').trim().slice(0, max) : '')
+
+/** 0 to 100 with one decimal, or null when it is not a number. */
+const percent = (value) => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null
+  return Math.round(Math.min(100, Math.max(0, value)) * 10) / 10
+}
 
 const secureUrl = (value) => {
   const url = text(value, IMAGE_URL_MAX)
@@ -38,7 +45,8 @@ export function validateHomepageInput(input) {
   fields.heroTitle = heroTitle
   fields.heroEyebrow = text(input.heroEyebrow, 120)
   fields.heroDescription = text(input.heroDescription, 400)
-  // "arch" (text + an arch photo frame) or "fullbleed" (a large photo behind the text). Anything else is arch.
+  // "arch" (text + an arch photo frame), "fullbleed" (a large photo behind the text) or "room" (a wide photo with
+  // product names on it). Anything else is arch.
   fields.heroStyle = HERO_STYLES.includes(input.heroStyle) ? input.heroStyle : 'arch'
   fields.heroOverlay = overlayPercent(input.heroOverlay)
 
@@ -88,6 +96,21 @@ export function validateHomepageInput(input) {
     }
   }
 
+  // Product names on the "room" photo, in percent of the photo. Omit them to keep the current ones; they belong to
+  // the photo, so clearing the photo clears them.
+  if (fields.heroImage === null) fields.heroTags = []
+  else if (input.heroTags !== undefined) {
+    const tags = (Array.isArray(input.heroTags) ? input.heroTags : []).map((tag) => ({
+      productId: text(tag?.productId, 128),
+      x: percent(tag?.x),
+      y: percent(tag?.y),
+    }))
+    if (tags.length > MAX_HERO_TAGS) errors.push(`The photo can name at most ${MAX_HERO_TAGS} products.`)
+    if (tags.some((tag) => !tag.productId || tag.x === null || tag.y === null)) errors.push('Every product on the photo needs a product and a position.')
+    if (new Set(tags.map((tag) => tag.productId)).size !== tags.length) errors.push('A product can be on the photo only once.')
+    fields.heroTags = tags
+  }
+
   return errors.length ? { errors } : { fields }
 }
 
@@ -100,6 +123,7 @@ export function homepageEditorView(data = {}) {
     heroImage: data.heroImage ?? null,
     heroStyle: HERO_STYLES.includes(data.heroStyle) ? data.heroStyle : null,
     heroOverlay: data.heroOverlay === undefined || data.heroOverlay === null ? null : overlayPercent(data.heroOverlay),
+    heroTags: Array.isArray(data.heroTags) ? data.heroTags : null,
     vision: data.vision ?? null,
     mission: Array.isArray(data.mission) ? data.mission : null,
     segments: Array.isArray(data.segments) ? data.segments : null,

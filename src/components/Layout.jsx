@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation, useSearchParams } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
@@ -16,14 +16,17 @@ const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion:
 
 /**
  * Every route change starts at the top (before paint, while the new page is still fading in, so there is no
- * visible jump). A visit to /contact?segment=... then scrolls smoothly to the inquiry form.
+ * visible jump). A visit to /contact?segment=... then scrolls smoothly to the inquiry form, and a link to a part
+ * of a page (/products/...#room-fit) scrolls to that part. That part may only exist once the content has arrived,
+ * so it is looked for again when `content` changes, unless the visitor has already scrolled.
  */
-function useRouteScroll() {
-  const { pathname, search } = useLocation();
+function useRouteScroll(content) {
+  const { pathname, search, hash, key } = useLocation();
+  const handledLink = useRef("");
   const wantsForm = pathname === "/contact" && new URLSearchParams(search).has("segment");
 
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
 
   useEffect(() => {
@@ -33,13 +36,26 @@ function useRouteScroll() {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [wantsForm, pathname, search]);
+
+  useEffect(() => {
+    // Plain #links on one page all share the key "default", so the hash is part of what was handled.
+    const link = key + hash;
+    if (!hash || handledLink.current === link) return undefined;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      handledLink.current = link;
+      if (window.scrollY === 0) target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash, key, content]);
 }
 
 export default function Layout() {
   const content = useCmsContent();
   const [params] = useSearchParams();
   const { pathname } = useLocation();
-  useRouteScroll();
+  useRouteScroll(content);
 
   // Dev-only data switch: ?data=worst|empty|one|many. Swaps the data at the
   // same boundary the CMS uses, so what breaks is the component, not an edit.

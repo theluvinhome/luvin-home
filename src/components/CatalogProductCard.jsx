@@ -5,7 +5,7 @@ import ProductVisualPlaceholder from "./ProductVisualPlaceholder";
 import { askMessage } from "../lib/ask";
 import { createWhatsAppLink } from "../config/contact";
 import { SHOW_WISHLIST_COMPARE } from "../config/features";
-import { erpStockInfo, erpVariants, hasColourLabels } from "../lib/erpVariants";
+import { availabilityNote, erpVariants, hasColourLabels } from "../lib/erpVariants";
 import { productSlug } from "../lib/slug";
 import { cmsImageUrl, cmsImageSrcSet } from "../lib/cmsImage";
 import { step } from "../hooks/useScrollReveal";
@@ -20,11 +20,7 @@ const MAX_CHIPS = 4;
  */
 export default function CatalogProductCard({ product, index = 0 }) {
   const { siteSettings } = /** @type {any} */ (useOutletContext() || {});
-  const erp = erpStockInfo(product);
-  const isUnavailable = erp.hasVariants
-    ? erp.allSoldOut
-    : product.status === "soldOut" || product.stockStatus === "soldOut";
-  const isComingSoon = product.status === "comingSoon";
+  const note = availabilityNote(product);
   const slug = productSlug(product);
   const name = product.name?.trim() || "Untitled product";
   const askLink = createWhatsAppLink(askMessage({ name, whatsAppMessage: "" }), siteSettings?.whatsAppNumber);
@@ -99,9 +95,9 @@ export default function CatalogProductCard({ product, index = 0 }) {
           </ul>
         )}
 
-        {(isUnavailable || isComingSoon) && (
+        {note && (
           <p className="mt-3 text-[0.72rem] font-medium uppercase tracking-[0.18em] text-clay-strong">
-            {isComingSoon ? "Coming soon" : "Out of stock"}
+            {note}
           </p>
         )}
 
