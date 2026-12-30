@@ -5,6 +5,9 @@
 export const PULL_OUT_CHAIR_CM = 75;
 export const WALK_PAST_CM = 90;
 
+/** The dining area the room check starts with. */
+export const DEFAULT_ROOM = { width: 300, length: 270 };
+
 /** 270 -> "2.7 m" */
 export const metres = (cm) => `${(cm / 100).toFixed(1)} m`;
 

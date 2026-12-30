@@ -94,7 +94,7 @@ section[id] {
      - every section has the same padding: 80px (mobile) / 96px (tablet) / 128px (desktop), top and bottom
      - eyebrow -> title is always 20px (.head-gap), title -> content 48px / 64px (.content-gap)
      - content sits in a centred 1200px container; only backgrounds and the hero photo run full width
-     - the hero is one full screen, the vision a calm 80svh moment; the other sections follow their content */
+     - the arch and full-bleed heroes are one full screen; the other sections follow their content */
   .section-shell {
     @apply px-5 py-20 sm:px-8 sm:py-24 lg:py-32;
     padding-left: max(1.25rem, env(safe-area-inset-left));

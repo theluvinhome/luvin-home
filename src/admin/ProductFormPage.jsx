@@ -102,7 +102,7 @@ export function ProductFormPage({id = null}) {
           <Field label="Category"><select value={product.collection?.id || product.collection?._id || product.collection?._ref || ''} onChange={(event) => update('collection', event.target.value ? {id: event.target.value} : null)}><option value="">Choose category</option>{categories.map((item) => <option key={item._id} value={item._id}>{item.name}</option>)}</select></Field>
           <Field label="Status"><select value={product.status} onChange={(event) => update('status', event.target.value)}>{['draft','active','soldOut','comingSoon','archived'].map((item) => <option key={item} value={item}>{item}</option>)}</select></Field>
           <Field label="Sort order"><input type="number" min="0" value={product.displayOrder} onChange={(event) => update('displayOrder', event.target.value)}/></Field>
-          <label className="admin-check"><input type="checkbox" checked={Boolean(product.featured)} onChange={(event) => update('featured', event.target.checked)}/><span>Feature this product</span></label>
+          <label className="admin-check"><input type="checkbox" checked={Boolean(product.featured)} onChange={(event) => update('featured', event.target.checked)}/><span>Feature this product <small>(shown on the homepage, the first 6 by sort order)</small></span></label>
         </div></section>
         <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">STORY & DETAILS</p><h2>How the piece lives</h2></div><div className="admin-form-grid">
           <Field label="Short description" wide><textarea rows={3} maxLength={280} value={product.shortDescription || ''} onChange={(event) => update('shortDescription', event.target.value)}/></Field>

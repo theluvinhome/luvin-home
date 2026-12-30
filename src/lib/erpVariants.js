@@ -49,3 +49,11 @@ export function erpStockInfo(product) {
     allSoldOut: variants.every((variant) => variant.available !== true),
   };
 }
+
+/** The short stock note under a product in a list: "Coming soon", "Out of stock" or "" when it can be ordered. */
+export function availabilityNote(product) {
+  if (product.status === "comingSoon") return "Coming soon";
+  const erp = erpStockInfo(product);
+  const soldOut = erp.hasVariants ? erp.allSoldOut : product.status === "soldOut" || product.stockStatus === "soldOut";
+  return soldOut ? "Out of stock" : "";
+}

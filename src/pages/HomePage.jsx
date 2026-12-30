@@ -1,7 +1,14 @@
+import { useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { ArrowRight, Briefcase, Building2, Home, Trees } from "lucide-react";
-import { heroOverlayValue, vision as defaultVision, mission as defaultMission, segments as defaultSegments, splitEmphasis, splitMissionLine } from "../data/homeCopy";
+import { ArrowRight } from "lucide-react";
+import HomeCollection from "../components/home/HomeCollection";
+import RoomHero from "../components/home/RoomHero";
+import TableFit from "../components/home/TableFit";
+import { heroOverlayValue, vision as defaultVision, mission as defaultMission, segments as defaultSegments, orderSteps, splitEmphasis, splitMissionLine } from "../data/homeCopy";
 import { cmsImageSrcSet } from "../lib/cmsImage";
+import { homeProducts, isListed } from "../lib/homeProducts";
+import { usableTableSize } from "../lib/roomFit";
+import { productSlug } from "../lib/slug";
 import { step, useScrollReveal } from "../hooks/useScrollReveal";
 
 /** Internal targets use the router (no full reload); anything else is a plain link. */
@@ -19,8 +26,8 @@ function SmartLink({ to, className, children }) {
 
 /**
  * One full screen: the section is at least 100svh tall, starts below the fixed header and centres its
- * content in what is left. Two styles, chosen in /admin/content: "arch" (text + an arch photo frame) and
- * "fullbleed" (a large photo behind the text, for when real photography arrives).
+ * content in what is left. The styles "arch" (text + an arch photo frame) and "fullbleed" (a large photo
+ * behind the text) are here; the third one chosen in /admin/content, "room", is RoomHero.
  */
 function Hero({ homepage }) {
   const { before, emphasis, after } = splitEmphasis(homepage.heroTitle, "Every Space.");
@@ -126,98 +133,60 @@ function Hero({ homepage }) {
   );
 }
 
-const SEGMENT_ICONS = { home: Home, apartment: Building2, villa: Trees, office: Briefcase };
-// Warm solid tones for the placeholder arches, until real photos arrive (segment.image.url). No gradients.
-const SEGMENT_TONES = ["bg-[#E2CDB3]", "bg-[#DCC4A8]", "bg-[#D6BE9F]", "bg-[#DFC6AE]"];
-
-/**
- * The whole card is one link: an arch photo (4:5) on top, then the title, the line and the call to action.
- * With `segment.image.url` the photo shows; until then a warm solid placeholder with a thin icon.
- */
-function SegmentCard({ segment, index }) {
-  const Icon = SEGMENT_ICONS[segment.key] || Home;
-  const photo = segment.image?.url;
+/** The kinds of home and work space, each leading to the contact form with that space already chosen. */
+function SpacesSection({ segments }) {
   return (
-    <Link
-      to={`/contact?segment=${encodeURIComponent(segment.key)}`}
-      aria-label={`Plan your ${segment.title.toLowerCase()}: ${segment.tagline}`}
-      className="fade-up group flex h-full flex-col"
-      style={step(index)}
-    >
-      <div className="arch relative aspect-[4/5] overflow-hidden border border-oat/80 transition-colors duration-700 group-hover:border-clay">
-        {photo ? (
-          <img src={photo} alt={segment.image?.altText || ""} loading="lazy" className="media-zoom h-full w-full object-cover" />
-        ) : (
-          <div className={`media-zoom grid h-full w-full place-items-center ${SEGMENT_TONES[index % SEGMENT_TONES.length]}`}>
-            <Icon size={46} strokeWidth={1} className="text-clay-strong" aria-hidden="true" />
-          </div>
-        )}
-      </div>
-      <h3 className="mt-6 font-display text-[1.75rem] font-medium leading-none text-cocoa">{segment.title}</h3>
-      <p className="mt-3 flex-1 text-[0.97rem] leading-7 text-umber">{segment.tagline}</p>
-      <span className="mt-5 inline-flex items-center gap-2 text-[0.72rem] font-medium uppercase tracking-[0.18em] text-clay-strong">
-        Plan your {segment.title.toLowerCase()}
-        <span className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true">→</span>
-      </span>
-    </Link>
-  );
-}
-
-function SegmentsSection({ segments }) {
-  return (
-    <section id="spaces" className="section-shell bg-linen">
-      <div className="site-container">
-        <p className="eyebrow fade-up">Spaces</p>
-        <h2 className="section-title head-gap fade-up" style={step(1)}>Made for the way you live.</h2>
-        <div className="content-gap grid gap-x-7 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
-          {segments.map((segment, index) => (
-            <SegmentCard key={segment.key} segment={segment} index={index} />
+    <section id="spaces" className="section-shell bg-cream" aria-labelledby="spaces-heading">
+      <div className="site-container grid gap-7 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+        <h2 id="spaces-heading" className="section-title">Made for the way you live.</h2>
+        <ul className="divide-y divide-oat border-y border-oat">
+          {segments.map((segment) => (
+            <li key={segment.key}>
+              <Link to={`/contact?segment=${encodeURIComponent(segment.key)}`} className="group grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[9.5rem_1fr] sm:items-baseline">
+                <h3 className="font-display text-[1.9rem] font-medium leading-[1.1] text-cocoa transition-colors duration-200 group-hover:text-gold-deep">{segment.title}</h3>
+                <p className="leading-7 text-umber">{segment.tagline}</p>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
 }
 
-/** A calm, near full-screen moment: the vision, large and centred, with a lot of air around it. */
-function VisionSection({ vision }) {
+function OrderSection() {
   return (
-    <section id="vision" className="section-shell flex min-h-[80svh] items-center bg-cream">
-      <figure className="mx-auto max-w-4xl text-center">
-        <figcaption className="eyebrow fade-up flex items-center justify-center gap-5">
-          <span className="h-px w-10 bg-clay" aria-hidden="true" />
-          <span>Our Vision</span>
-          <span className="h-px w-10 bg-clay" aria-hidden="true" />
-        </figcaption>
-        <blockquote className="head-gap fade-up text-balance font-display text-[clamp(2rem,4.4vw,3.75rem)] font-medium italic leading-[1.2] text-cocoa" style={step(1)}>
-          {vision}
-        </blockquote>
-      </figure>
+    <section id="how-to-order" className="section-shell bg-cream !pt-0" aria-labelledby="order-heading">
+      <div className="site-container">
+        <h2 id="order-heading" className="section-title">How to order</h2>
+        <ol className="mt-8 grid gap-7 md:grid-cols-3 md:gap-11 lg:mt-10">
+          {orderSteps.map((item, index) => (
+            <li key={item.title} className="grid grid-cols-[2.9rem_1fr] md:block">
+              <span className="row-span-2 font-display text-[2.5rem] font-medium leading-none text-clay [font-variant-numeric:lining-nums] md:text-5xl" aria-hidden="true">{index + 1}</span>
+              <h3 className="mb-1.5 mt-1 font-display text-[1.6rem] font-medium leading-tight text-cocoa md:mt-3">{item.title}</h3>
+              <p className="leading-7 text-umber">{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
 
-/** The mission on the dark band: LUVIN, then one column per letter (stacked on mobile) with thin gold dividers. */
-function MissionSection({ mission }) {
+/** The vision as the heading of a dark band, with the mission below it: one column per letter of LUVIN. */
+function BeliefSection({ vision, mission }) {
   return (
-    <section id="mission" className="section-shell bg-cocoa text-dark-text">
+    <section id="vision" className="section-shell bg-cocoa text-dark-text" aria-labelledby="vision-heading">
       <div className="site-container">
-        <div className="text-center">
-          <p className="eyebrow fade-up !text-gold-soft">Our Mission</p>
-          <p className="head-gap fade-up font-display text-[clamp(2rem,3.6vw,3.125rem)] font-medium leading-[1.08] tracking-[0.5em] text-gold-soft" style={step(1)} aria-label="LUVIN">
-            <span aria-hidden="true">LUVIN</span>
-          </p>
-        </div>
-        <ol className="content-gap grid divide-y divide-gold-soft/30 border-y border-gold-soft/30 lg:grid-cols-5 lg:divide-x lg:divide-y-0 lg:border-y-0">
+        <h2 id="vision-heading" className="section-title max-w-[17em] !text-dark-text">{vision}</h2>
+        <ol id="mission" className="content-gap grid gap-x-7 gap-y-7 lg:grid-cols-5 lg:gap-y-12">
           {mission.map((line, index) => {
             const { letter, lead, description } = splitMissionLine(line);
             return (
-              <li key={`${index}-${line}`} className="fade-up px-0 py-8 lg:px-7 lg:py-2 lg:first:pl-0 lg:last:pr-0" style={step(index)}>
-                <span className="block font-display text-[clamp(4rem,6vw,5.25rem)] font-medium leading-none text-gold-soft" aria-hidden="true">
-                  {letter}
-                </span>
-                <p className="mt-5 font-display text-2xl font-medium leading-tight text-dark-text">{lead}</p>
-                {description && <p className="mt-3 text-[0.95rem] leading-7 text-dark-muted">{description}</p>}
+              <li key={`${index}-${line}`} className="grid grid-cols-[3.6rem_1fr] lg:block">
+                <span className="row-span-2 font-display text-5xl font-medium leading-none text-gold-soft lg:text-[3.6rem]" aria-hidden="true">{letter}</span>
+                <h3 className="mt-1.5 font-display text-2xl font-medium leading-tight text-dark-text lg:mt-3">{lead}</h3>
+                {description && <p className="mt-1.5 leading-7 text-dark-muted">{description}</p>}
               </li>
             );
           })}
@@ -227,22 +196,31 @@ function MissionSection({ mission }) {
   );
 }
 
+/** The table shown in the "will it fit" section. The slug stays the same when a product is renamed. */
+const FIT_TABLE_SLUG = "aurelia-131-sintered-stone-dining-table";
+
 export default function HomePage() {
-  const content = /** @type {any} */ (useOutletContext());
-  const { homepage } = content;
+  const { homepage, products } = /** @type {any} */ (useOutletContext());
 
   useScrollReveal();
 
   const vision = homepage.vision || defaultVision;
   const mission = Array.isArray(homepage.mission) && homepage.mission.length ? homepage.mission : defaultMission;
   const segments = Array.isArray(homepage.segments) && homepage.segments.length ? homepage.segments : defaultSegments;
+  const pieces = useMemo(() => homeProducts(products), [products]);
+  const table = products.find((product) => productSlug(product) === FIT_TABLE_SLUG && isListed(product));
+  const tableSize = usableTableSize(table);
 
   return (
     <>
-      <Hero homepage={homepage} />
-      <SegmentsSection segments={segments} />
-      <VisionSection vision={vision} />
-      <MissionSection mission={mission} />
+      {homepage.heroStyle === "room"
+        ? <RoomHero homepage={homepage} products={products} hasCollection={pieces.length > 0} />
+        : <Hero homepage={homepage} />}
+      {pieces.length > 0 && <HomeCollection products={pieces} />}
+      {tableSize && <TableFit product={table} size={tableSize} />}
+      <SpacesSection segments={segments} />
+      <OrderSection />
+      <BeliefSection vision={vision} mission={mission} />
     </>
   );
 }

@@ -89,3 +89,10 @@ export function splitInitial(line) {
   const text = String(line ?? "").trim();
   return { initial: text.slice(0, 1), rest: text.slice(1) };
 }
+
+/** How ordering works. The website shows no prices, so the second step says what is confirmed on WhatsApp. */
+export const orderSteps = [
+  { title: "Choose a piece", text: "Pick the colour you like and check the size against your room." },
+  { title: "Ask us on WhatsApp", text: "We confirm the price, delivery time, and delivery cost for your city." },
+  { title: "Order when you're ready", text: "You know everything before you decide." },
+];
