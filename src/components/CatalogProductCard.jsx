@@ -8,7 +8,6 @@ import { SHOW_WISHLIST_COMPARE } from "../config/features";
 import { availabilityNote, erpVariants, hasColourLabels } from "../lib/erpVariants";
 import { productSlug } from "../lib/slug";
 import { cmsImageUrl, cmsImageSrcSet } from "../lib/cmsImage";
-import { step } from "../hooks/useScrollReveal";
 import { useSavedProducts } from "../context/SavedProductsContext";
 
 const MAX_CHIPS = 4;
@@ -16,9 +15,9 @@ const MAX_CHIPS = 4;
 /**
  * A product in a list: a large arch photo, the name in Cormorant, the colours as quiet chips and one calm action.
  * No price. The photo and the name both open the product page.
- * @param {{product: any, index?: number}} props
+ * @param {{product: any}} props
  */
-export default function CatalogProductCard({ product, index = 0 }) {
+export default function CatalogProductCard({ product }) {
   const { siteSettings } = /** @type {any} */ (useOutletContext() || {});
   const note = availabilityNote(product);
   const slug = productSlug(product);
@@ -33,7 +32,7 @@ export default function CatalogProductCard({ product, index = 0 }) {
   const colours = hasColourLabels(product) ? erpVariants(product).filter((variant) => variant.colour?.trim()) : [];
 
   return (
-    <article className="fade-up group flex h-full flex-col" style={step(index % 3)}>
+    <article className="group flex h-full flex-col">
       <div className="relative">
         <Link to={`/products/${slug}`} aria-label={name} tabIndex={-1} className="block">
           {hasImage ? (

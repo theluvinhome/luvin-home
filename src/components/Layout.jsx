@@ -6,6 +6,7 @@ import FloatingWhatsApp from "./FloatingWhatsApp";
 import { createWhatsAppLink } from "../config/contact";
 import { askMessage } from "../lib/ask";
 import { productSlug } from "../lib/slug";
+import { pageTitle } from "../lib/pageTitle";
 import { useCmsContent, useHomepageSeo } from "../hooks/useCmsContent";
 import { useCanonicalUrl } from "../hooks/useCanonicalUrl";
 import { SavedProductsProvider } from "../context/SavedProductsContext";
@@ -70,6 +71,10 @@ export default function Layout() {
   const floatingLink = product ? createWhatsAppLink(askMessage(product), siteSettings.whatsAppNumber) : whatsAppLink;
 
   useHomepageSeo(siteSettings);
+  const title = pageTitle(pathname, { products: data.products, siteTitle: siteSettings.seoDefaultTitle || document.title });
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
   useCanonicalUrl();
 
   return (

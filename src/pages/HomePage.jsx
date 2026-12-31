@@ -9,7 +9,6 @@ import { cmsImageSrcSet } from "../lib/cmsImage";
 import { homeProducts, isListed } from "../lib/homeProducts";
 import { usableTableSize } from "../lib/roomFit";
 import { productSlug } from "../lib/slug";
-import { step, useScrollReveal } from "../hooks/useScrollReveal";
 
 /** Internal targets use the router (no full reload); anything else is a plain link. */
 function SmartLink({ to, className, children }) {
@@ -39,22 +38,20 @@ function Hero({ homepage }) {
 
   const text = (
     <div className={fullBleed ? "max-w-2xl" : ""}>
-      <p className={`eyebrow fade-up flex items-center gap-4 ${fullBleed ? "!text-gold-soft" : ""}`} style={step(0)}>
+      <p className={`eyebrow flex items-center gap-4 ${fullBleed ? "!text-gold-soft" : ""}`}>
         <span className={`h-px w-10 ${fullBleed ? "bg-gold-soft" : "bg-clay"}`} aria-hidden="true" />
         <span>✦ {homepage.heroEyebrow}</span>
       </p>
       <h1
-        className={`fade-up mt-6 font-display text-[clamp(2.75rem,5.4vw,4.625rem)] font-medium leading-[1.02] tracking-[-0.01em] ${fullBleed ? "max-w-[16ch] text-dark-text" : "max-w-[14ch] text-cocoa sm:max-w-[16ch]"}`}
-        style={step(1)}
-      >
+        className={`mt-6 font-display text-[clamp(2.75rem,5.4vw,4.625rem)] font-medium leading-[1.02] tracking-[-0.01em] ${fullBleed ? "max-w-[16ch] text-dark-text" : "max-w-[14ch] text-cocoa sm:max-w-[16ch]"}`}      >
         {before}
         {emphasis && <em className={`font-medium italic ${fullBleed ? "text-gold-soft" : "text-clay-strong"}`}>{emphasis}</em>}
         {after}
       </h1>
-      <p className={`fade-up mt-7 max-w-xl text-[1.05rem] leading-8 sm:text-lg ${fullBleed ? "text-dark-text/90" : "text-umber"}`} style={step(2)}>
+      <p className={`mt-7 max-w-xl text-[1.05rem] leading-8 sm:text-lg ${fullBleed ? "text-dark-text/90" : "text-umber"}`}>
         {homepage.heroDescription}
       </p>
-      <div className="fade-up mt-9 flex flex-wrap items-center gap-x-8 gap-y-5" style={step(3)}>
+      <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
         <SmartLink
           to={homepage.heroPrimaryCtaTarget || "/products"}
           className={fullBleed ? "btn-primary !bg-cream !text-cocoa hover:!bg-linen" : "btn-primary"}
@@ -105,7 +102,7 @@ function Hero({ homepage }) {
       <div className="site-container grid min-h-[calc(100svh-var(--header-h))] items-center gap-14 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-16">
         {text}
 
-        <div className="fade-up group relative mx-auto w-full max-w-[26rem] lg:justify-self-center lg:pr-6" style={step(2)}>
+        <div className="group relative mx-auto w-full max-w-[26rem] lg:justify-self-center lg:pr-6">
           <div className="relative mx-auto w-full max-w-[26rem]">
             {/* A thin gold arch, offset behind the photo. */}
             <div className="arch absolute inset-0 translate-x-4 translate-y-4 border border-clay sm:translate-x-5 sm:translate-y-5" aria-hidden="true" />
@@ -202,7 +199,6 @@ const FIT_TABLE_SLUG = "aurelia-131-sintered-stone-dining-table";
 export default function HomePage() {
   const { homepage, products } = /** @type {any} */ (useOutletContext());
 
-  useScrollReveal();
 
   const vision = homepage.vision || defaultVision;
   const mission = Array.isArray(homepage.mission) && homepage.mission.length ? homepage.mission : defaultMission;
@@ -214,7 +210,7 @@ export default function HomePage() {
   return (
     <>
       {homepage.heroStyle === "room"
-        ? <RoomHero homepage={homepage} products={products} hasCollection={pieces.length > 0} />
+        ? <RoomHero homepage={homepage} hasCollection={pieces.length > 0} />
         : <Hero homepage={homepage} />}
       {pieces.length > 0 && <HomeCollection products={pieces} />}
       {tableSize && <TableFit product={table} size={tableSize} />}

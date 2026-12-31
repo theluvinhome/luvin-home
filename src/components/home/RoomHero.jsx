@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { cmsImageSrcSet } from "../../lib/cmsImage";
-import { isListed } from "../../lib/homeProducts";
-import { coverPhoto, placeTag } from "../../lib/roomPhoto";
-import { productSlug } from "../../lib/slug";
+import { coverPhoto } from "../../lib/roomPhoto";
 
 const BUILT_IN_PHOTO = "/hero-living-room.jpg";
 
-/** The hero style "room": a wide photo of real pieces, each named on the photo, with the headline below it. */
-export default function RoomHero({ homepage, products, hasCollection }) {
+/** The hero style "room": a wide photo of real pieces with the headline below it. */
+export default function RoomHero({ homepage, hasCollection }) {
   const frameRef = useRef(null);
   const [frame, setFrame] = useState(null);
   const [photoRatio, setPhotoRatio] = useState(0);
@@ -24,11 +22,9 @@ export default function RoomHero({ homepage, products, hasCollection }) {
 
   const saved = homepage.heroImage?.url;
   const usesSaved = Boolean(saved) && saved !== failedUrl;
-  // The tags belong to the saved photo only, and only to products that are still in the catalogue.
-  const tags = (usesSaved && Array.isArray(homepage.heroTags) ? homepage.heroTags : [])
-    .map((tag) => ({ ...tag, product: products.find((product) => product._id === tag.productId && isListed(product)) }))
-    .filter((tag) => tag.product);
-  const photo = frame && photoRatio ? coverPhoto(frame, photoRatio, tags[0]?.x ?? 50) : null;
+  // A narrow screen shows part of the photo. The saved place of the first product keeps that product in view.
+  const focusX = (usesSaved && homepage.heroTags?.[0]?.x) || 50;
+  const photo = frame && photoRatio ? coverPhoto(frame, photoRatio, focusX) : null;
 
   return (
     <section id="home" className="bg-cream pt-[var(--header-h)]" aria-labelledby="home-heading">
@@ -46,26 +42,6 @@ export default function RoomHero({ homepage, products, hasCollection }) {
           onLoad={(event) => setPhotoRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight)}
           onError={() => setFailedUrl(saved || "")}
         />
-        {photo && tags.map(({ productId, product, x, y }) => {
-          const place = placeTag({ x, y }, photo, frame);
-          if (!place) return null;
-          return (
-            <Link
-              key={productId}
-              to={`/products/${productSlug(product)}`}
-              className={`group absolute flex min-h-11 -translate-y-1/2 items-center gap-3 ${place.labelSide === "left" ? "translate-x-[calc(-100%+13px)] flex-row-reverse" : "-translate-x-[13px]"}`}
-              style={{ left: place.left, top: place.top }}
-            >
-              <span className="h-[26px] w-[26px] shrink-0 rounded-full border-[8px] border-cocoa bg-form-card ring-2 ring-form-card" aria-hidden="true" />
-              <span
-                className="w-max rounded-[1.3rem] bg-form-card px-4 py-2 text-[0.95rem] font-normal leading-tight text-cocoa transition-colors duration-200 group-hover:bg-cocoa group-hover:text-cream"
-                style={{ maxWidth: place.labelWidth }}
-              >
-                {product.name}
-              </span>
-            </Link>
-          );
-        })}
       </div>
 
       <div className="safe-x px-5 sm:px-8">

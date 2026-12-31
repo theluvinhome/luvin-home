@@ -87,7 +87,6 @@ export function useCmsContent() {
 export function useHomepageSeo(siteSettings) {
   useEffect(() => {
     if (!siteSettings) return
-    if (siteSettings.seoDefaultTitle) document.title = siteSettings.seoDefaultTitle
 
     const description = document.querySelector('meta[name="description"]')
     if (description && siteSettings.seoDefaultDescription) {
