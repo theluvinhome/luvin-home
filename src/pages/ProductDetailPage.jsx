@@ -7,13 +7,14 @@ import CatalogProductCard from "../components/CatalogProductCard";
 import ProductVisualPlaceholder from "../components/ProductVisualPlaceholder";
 import MaterialNotes from "../components/product/MaterialNotes";
 import RoomFit from "../components/product/RoomFit";
+import SofaRoomFit from "../components/product/SofaRoomFit";
 import ServiceNotes from "../components/product/ServiceNotes";
 import { createWhatsAppLink } from "../config/contact";
 import { SHOW_WISHLIST_COMPARE } from "../config/features";
 import { askMessage } from "../lib/ask";
 import { step, useScrollReveal } from "../hooks/useScrollReveal";
 import { erpStockInfo, erpVariants, hasColourLabels, imageIndexForVariant, variantForImage } from "../lib/erpVariants";
-import { usableTableSize } from "../lib/roomFit";
+import { usableSofaSize, usableTableSize } from "../lib/roomFit";
 import { productSlug } from "../lib/slug";
 import { useSavedProducts } from "../context/SavedProductsContext";
 
@@ -160,7 +161,7 @@ export default function ProductDetailPage() {
   const [activeImage, setActiveImage] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [selectedSku, setSelectedSku] = useState(null);
-  // The visitor's dining area in cm; null until they set it, so an untouched default is never sent.
+  // The visitor's room size in cm; null until they set it, so an untouched default is never sent.
   const [room, setRoom] = useState(null);
   const { isWishlisted, toggleWishlist, isCompared, toggleCompare, compareFull } = useSavedProducts();
   useScrollReveal();
@@ -218,9 +219,13 @@ export default function ProductDetailPage() {
   const specs = buildSpecs(product);
   // Optional details from /admin: each part shows only when it is filled.
   const tableSize = usableTableSize(product);
+  const sofaSize = tableSize ? null : usableSofaSize(product);
   const facts = [
     tableSize && ["Top", `${tableSize.length} × ${tableSize.width} cm`],
     tableSize && ["Height", `${tableSize.height} cm`],
+    sofaSize && ["Width", `${sofaSize.width} cm`],
+    sofaSize && ["Depth", `${sofaSize.depth} cm`],
+    sofaSize && ["Height", `${sofaSize.height} cm`],
     product.seats && ["Seats", product.seats],
   ].filter(Boolean);
   const materialNotes = (product.materialNotes || []).filter((note) => note?.title && note?.text);
@@ -371,7 +376,7 @@ export default function ProductDetailPage() {
                   <MessageCircle size={17} aria-hidden="true" />
                   {isComingSoon ? "Notify Me via WhatsApp" : "Ask on WhatsApp"}
                 </a>
-                {tableSize && <a href="#room-fit" className="link-gold self-center">Check if it fits your room</a>}
+                {(tableSize || sofaSize) && <a href="#room-fit" className="link-gold self-center">Check if it fits your room</a>}
                 {SHOW_WISHLIST_COMPARE && (
                   <>
                     <button
@@ -429,6 +434,7 @@ export default function ProductDetailPage() {
       </section>
 
       {tableSize && <RoomFit size={tableSize} room={room} onRoomChange={setRoom} whatsAppLink={whatsAppLink} />}
+      {sofaSize && <SofaRoomFit size={sofaSize} product={product} products={products} room={room} onRoomChange={setRoom} whatsAppLink={whatsAppLink} />}
       {materialNotes.length > 0 && <MaterialNotes notes={materialNotes} image={images[0]} closeUp={Boolean(tableSize)} />}
       {serviceNotes.length > 0 && <ServiceNotes notes={serviceNotes} />}
 

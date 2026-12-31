@@ -57,6 +57,11 @@ export const productDetailExamples = [
     materialNotes: Array.from({ length: 4 }, (_, i) => ({ title: `Material ${i + 1} with a considerably longer name than usual here`, text: "Sample text that fills the field. ".repeat(12).trim() })),
     deliveryNotes: "Sample delivery text that fills the field. ".repeat(7).trim(),
   },
+  ...[
+    ["Details Sofa", { kind: "sofa", width: 224, depth: 85, height: 70 }],
+    ["Details Armchair", { kind: "armchair", width: 124, depth: 85, height: 70 }],
+    ["Details Widest Sofa", { kind: "sofa", width: 500, depth: 200, height: 120 }],
+  ].map(([name, sofaSize]) => ({ ...base, name, category: "Sofa Collection", collection: { name: "Sofa Collection", slug: "sofa-collection" }, mainImageUrl: PHOTO, sofaSize })),
 ];
 
 /** Six products. Each row carries a different failure, as real data does. */

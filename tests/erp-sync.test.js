@@ -679,9 +679,12 @@ test('stripLegacyPrices removes every price and nothing else', () => {
   assert.deepEqual(stripLegacyPrices({name: 'Y'}), {name: 'Y'})
 })
 
-test('the optional product-page details survive an ERP sync and an admin edit', async () => {
+for (const [kind, size] of Object.entries({
+  table: {tableSize: {length: 131, width: 71, height: 75}},
+  sofa: {sofaSize: {kind: 'sofa', width: 224, depth: 85, height: 70}},
+})) test(`the optional product-page details survive an ERP sync and an admin edit (${kind})`, async () => {
   const details = {
-    tableSize: {length: 131, width: 71, height: 75}, seats: '4 people',
+    ...size, seats: '4 people',
     materialNotes: [{title: 'Stone', text: 'Wipe clean.'}],
     deliveryNotes: 'Across Indonesia', assemblyInformation: 'Ask us', warranty: '1 year',
   }

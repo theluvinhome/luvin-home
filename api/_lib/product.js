@@ -5,23 +5,30 @@ const PRODUCT_STATUSES = ['draft', 'active', 'soldOut', 'comingSoon', 'archived'
 const STOCK_STATUSES = ['inStock', 'lowStock', 'preOrder', 'madeToOrder', 'soldOut']
 const IMAGE_URL_MAX = 500
 const TABLE_SIZE_KEYS = ['length', 'width', 'height']
-const TABLE_SIZE_MAX_CM = 500
+const SOFA_SIZE_KEYS = ['width', 'depth', 'height']
+const SOFA_KINDS = ['sofa', 'armchair']
+const SIZE_MAX_CM = 500
 const MATERIAL_NOTES_MAX = 4
 
 const isBlank = (value) => value === null || value === undefined || String(value).trim() === ''
 
 /**
- * Table size in centimetres, for the drawing and the room check on the product page.
- * All three numbers or none: half a size would draw a wrong table.
+ * A size in centimetres, for the drawing and the room check on the product page.
+ * All three numbers or none: half a size would draw a wrong piece.
  */
-function tableSizeFrom(value, errors) {
-  if (!value || TABLE_SIZE_KEYS.every((key) => isBlank(value[key]))) return null
-  const size = Object.fromEntries(TABLE_SIZE_KEYS.map((key) => [key, isBlank(value[key]) ? NaN : Number(value[key])]))
-  if (TABLE_SIZE_KEYS.some((key) => !(size[key] >= 1 && size[key] <= TABLE_SIZE_MAX_CM))) {
-    errors.push(`Table size needs length, width and height, each from 1 to ${TABLE_SIZE_MAX_CM} cm. Leave all three empty to hide it.`)
+function sizeFrom(value, keys, label, errors) {
+  if (!value || keys.every((key) => isBlank(value[key]))) return null
+  const size = Object.fromEntries(keys.map((key) => [key, isBlank(value[key]) ? NaN : Number(value[key])]))
+  if (keys.some((key) => !(size[key] >= 1 && size[key] <= SIZE_MAX_CM))) {
+    errors.push(`${label} needs ${keys[0]}, ${keys[1]} and ${keys[2]}, each from 1 to ${SIZE_MAX_CM} cm. Leave all three empty to hide it.`)
     return null
   }
   return size
+}
+
+function sofaSizeFrom(value, errors) {
+  const size = sizeFrom(value, SOFA_SIZE_KEYS, 'Sofa size', errors)
+  return size && {kind: SOFA_KINDS.includes(value.kind) ? value.kind : SOFA_KINDS[0], ...size}
 }
 
 function materialNotesFrom(value, errors) {
@@ -60,7 +67,9 @@ export function validateProductInput(input) {
     if (!mainImageUrl) errors.push('Main image is required for active products.')
     if (!materials.length && !benefits.length) errors.push('Add at least one material or benefit for active products.')
   }
-  const tableSize = tableSizeFrom(input.tableSize, errors)
+  const tableSize = sizeFrom(input.tableSize, TABLE_SIZE_KEYS, 'Table size', errors)
+  const sofaSize = sofaSizeFrom(input.sofaSize, errors)
+  if (tableSize && sofaSize) errors.push('Fill in either the table size or the sofa size, not both.')
   const materialNotes = materialNotesFrom(input.materialNotes, errors)
   if (errors.length) return {errors}
 
@@ -83,6 +92,7 @@ export function validateProductInput(input) {
     leadTime: string(input.leadTime, 180),
     // Optional product-page details: each part of the page shows only when its field is filled.
     tableSize,
+    sofaSize,
     seats: string(input.seats, 40),
     materialNotes,
     deliveryNotes: string(input.deliveryNotes, 300),

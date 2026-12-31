@@ -95,3 +95,17 @@ test('material notes need a title and a description, four at most', () => {
   const five = Array.from({length: 5}, () => ({title: 'Stone', text: 'Text'}))
   assert.match(validateProductInput({...activeProduct, materialNotes: five}).errors[0], /at most 4/)
 })
+
+test('a sofa size is stored as numbers with its type, complete or not at all', () => {
+  const size = (sofaSize) => validateProductInput({...activeProduct, sofaSize})
+  assert.deepEqual(size({kind: 'armchair', width: '124', depth: 85, height: '70'}).product.sofaSize, {kind: 'armchair', width: 124, depth: 85, height: 70})
+  assert.equal(size({kind: 'throne', width: 224, depth: 85, height: 70}).product.sofaSize.kind, 'sofa')
+  for (const empty of [undefined, null, {kind: 'armchair'}, {kind: 'sofa', width: '', depth: '', height: ''}]) assert.equal(size(empty).product.sofaSize, null)
+  for (const wrong of [{width: 224}, {width: 224, depth: 0, height: 70}, {width: 501, depth: 85, height: 70}]) assert.match(size(wrong).errors[0], /Sofa size/)
+})
+
+test('a product cannot have both a table size and a sofa size', () => {
+  const {errors} = validateProductInput({...activeProduct, tableSize: {length: 131, width: 71, height: 75}, sofaSize: {kind: 'sofa', width: 224, depth: 85, height: 70}})
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /not both/)
+})
