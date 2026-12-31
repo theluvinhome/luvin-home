@@ -1,8 +1,12 @@
-import { DEFAULT_ROOM, metres, roomFit } from "../../lib/roomFit";
+import { DEFAULT_ROOM, roomFit } from "../../lib/roomFit";
+import RoomCheck from "./RoomCheck";
 import RoomPlan from "./RoomPlan";
 import TableDimensions from "./TableDimensions";
 
-const LIMITS = { width: [180, 500], length: [180, 400] };
+const SLIDERS = [
+  { key: "width", label: "Width", min: 180, max: 500 },
+  { key: "length", label: "Length", min: 180, max: 400 },
+];
 
 function verdict({ level, tightest }) {
   const space = `About ${tightest} cm on the tightest side.`;
@@ -12,54 +16,24 @@ function verdict({ level, tightest }) {
   return ["It fits comfortably", `${space} People can walk past while others are seated.`];
 }
 
-/** "Will it fit your room?": the table's drawing plus a room check whose size goes into the WhatsApp message. */
+/** The room check for a rectangular table. */
 export default function RoomFit({ size, room, onRoomChange, whatsAppLink }) {
   const current = room || DEFAULT_ROOM;
-  const fit = roomFit(size, current);
-  const [title, detail] = verdict(fit);
+  const [title, detail] = verdict(roomFit(size, current));
 
   return (
-    <section id="room-fit" className="section-shell bg-linen" aria-labelledby="room-fit-heading">
-      <div className="site-container">
-        <h2 id="room-fit-heading" className="section-title">Will it fit your room?</h2>
-        <p className="mt-4 max-w-2xl leading-7 text-umber">
-          Here is the table at its real proportions. Set your room size below to see how much space is left around it.
-        </p>
-        <TableDimensions size={size} />
-
-        <div className="mt-12 grid items-center gap-6 rounded-[1.25rem] bg-form-card px-5 py-7 sm:p-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
-          <div>
-            <h3 className="font-display text-[1.65rem] font-medium leading-tight text-cocoa">Your dining area</h3>
-            {[["width", "Width"], ["length", "Length"]].map(([key, label]) => (
-              <div key={key} className="mt-6 font-normal text-cocoa">
-                <div className="flex justify-between">
-                  <label htmlFor={`room-${key}`}>{label}</label>
-                  <span className="tabular-nums">{metres(current[key])}</span>
-                </div>
-                <input
-                  id={`room-${key}`}
-                  type="range"
-                  min={LIMITS[key][0]}
-                  max={LIMITS[key][1]}
-                  step="10"
-                  value={current[key]}
-                  aria-valuetext={metres(current[key])}
-                  onChange={(event) => onRoomChange({ ...current, [key]: Number(event.target.value) })}
-                  className="mt-1 h-8 w-full cursor-pointer accent-cocoa"
-                />
-              </div>
-            ))}
-            <div className="mt-5 border-t border-oat pt-5 lg:min-h-[9.5rem]" aria-live="polite">
-              <p className="font-display text-[1.65rem] font-medium leading-tight text-cocoa">{title}</p>
-              <p className="mt-2 leading-7 text-umber">{detail}</p>
-            </div>
-            <a href={whatsAppLink} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5">
-              {room ? "Send my room size" : "Ask on WhatsApp"}
-            </a>
-          </div>
-          <RoomPlan table={size} room={current} />
-        </div>
-      </div>
-    </section>
+    <RoomCheck
+      intro="Here is the table at its real proportions. Set your room size below to see how much space is left around it."
+      drawing={<TableDimensions size={size} />}
+      plan={<RoomPlan table={size} room={current} />}
+      heading="Your dining area"
+      sliders={SLIDERS}
+      current={current}
+      touched={Boolean(room)}
+      onRoomChange={onRoomChange}
+      title={title}
+      detail={detail}
+      whatsAppLink={whatsAppLink}
+    />
   );
 }

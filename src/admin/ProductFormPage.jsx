@@ -10,7 +10,7 @@ const emptyProduct = {
   collection: null, shortDescription: '', productStory: '', colors: [],
   dimensions: '', weight: '', materials: [], benefits: [], stockStatus: 'inStock', madeToOrder: false,
   leadTime: '', whatsAppMessage: '', mainImage: null,
-  tableSize: null, seats: '', materialNotes: [], deliveryNotes: '', assemblyInformation: '', warranty: '',
+  tableSize: null, sofaSize: null, seats: '', materialNotes: [], deliveryNotes: '', assemblyInformation: '', warranty: '',
 }
 
 const MAX_MATERIAL_NOTES = 4
@@ -45,6 +45,7 @@ export function ProductFormPage({id = null}) {
   const update = (field, value) => { setProduct((current) => ({...current, [field]: value})); setDirty(true); setState((current) => ({...current, error: '', success: ''})) }
   const materialNotes = Array.isArray(product.materialNotes) ? product.materialNotes : []
   const updateTableSize = (key, value) => update('tableSize', {...product.tableSize, [key]: value})
+  const updateSofaSize = (key, value) => update('sofaSize', {kind: 'sofa', ...product.sofaSize, [key]: value})
   const updateNote = (index, key, value) => update('materialNotes', materialNotes.map((note, position) => position === index ? {...note, [key]: value} : note))
   const imageUrl = product.mainImage?.url || product.mainImage?.image?.asset?.url || ''
   // ERP-managed products get name, SKUs, colours, prices and stock from the ERP; the server ignores edits to them.
@@ -121,6 +122,10 @@ export function ProductFormPage({id = null}) {
         <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">TABLE SIZE</p><h2>Size & seats</h2><p className="admin-section-hint">Rectangular tables only. Fill in all three sizes to show the drawing and the room check, or leave them empty to hide both.</p></div><div className="admin-form-grid">
           {[['length', 'Length (cm)'], ['width', 'Width (cm)'], ['height', 'Height (cm)']].map(([key, label]) => <Field key={key} label={label}><input type="number" min="1" max="500" step="any" value={product.tableSize?.[key] ?? ''} onChange={(event) => updateTableSize(key, event.target.value)}/></Field>)}
           <Field label="Seats" hint="For example: 4 people"><input maxLength={40} value={product.seats || ''} onChange={(event) => update('seats', event.target.value)}/></Field>
+        </div></section>
+        <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">SOFA SIZE</p><h2>Room check for sofas</h2><p className="admin-section-hint">Straight sofas and armchairs only. Fill in all three sizes to show the drawing and the room check, or leave them empty to hide both. A product uses either the table size or the sofa size.</p></div><div className="admin-form-grid">
+          <Field label="Type"><select value={product.sofaSize?.kind || 'sofa'} onChange={(event) => updateSofaSize('kind', event.target.value)}><option value="sofa">Sofa</option><option value="armchair">Armchair</option></select></Field>
+          {[['width', 'Sofa width (cm)'], ['depth', 'Sofa depth (cm)'], ['height', 'Sofa height (cm)']].map(([key, label]) => <Field key={key} label={label}><input type="number" min="1" max="500" step="any" value={product.sofaSize?.[key] ?? ''} onChange={(event) => updateSofaSize(key, event.target.value)}/></Field>)}
         </div></section>
         <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">MATERIAL NOTES</p><h2>What it is made of</h2><p className="admin-section-hint">Explain up to {MAX_MATERIAL_NOTES} materials. Write only what the supplier has confirmed.</p></div>
           {materialNotes.map((note, index) => <div className="admin-material-note" key={index}>

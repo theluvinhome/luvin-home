@@ -5,7 +5,7 @@ import { metres } from "./roomFit.js";
  * asks for one. The product's own message (set in /admin) wins over the default sentence. A chosen colour is appended on the detail page.
  * @param {{name?: string, whatsAppMessage?: string}} product
  * @param {string} [colour]
- * @param {{width: number, length: number} | null} [room] dining area in cm, only when the visitor set it
+ * @param {{width: number, length: number} | {wall: number, depth: number} | null} [room] dining area, or the wall and depth for a sofa, in cm; only when the visitor set it
  */
 export function askMessage(product, colour = "", room = null) {
   const name = String(product?.name ?? "").trim() || "product";
@@ -14,6 +14,10 @@ export function askMessage(product, colour = "", room = null) {
   const chosen = String(colour ?? "").trim();
   const parts = [base];
   if (chosen) parts.push(`I'm interested in the ${chosen} colour.`);
-  if (room) parts.push(`My dining area is ${metres(room.width)} x ${metres(room.length)}.`);
+  if (room) {
+    parts.push("wall" in room
+      ? `My wall is ${metres(room.wall)} wide and the room is ${metres(room.depth)} deep.`
+      : `My dining area is ${metres(room.width)} x ${metres(room.length)}.`);
+  }
   return parts.join(" ");
 }
