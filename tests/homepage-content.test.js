@@ -333,17 +333,18 @@ test('hero style: arch or full-bleed, anything else falls back to arch, and it i
   assert.equal(homepageEditorView({heroStyle: 'weird'}).heroStyle, null)
 })
 
-test('editorial rhythm: one section padding, no scroll-snap, slow staggered reveal, no desktop chat bubble', () => {
+test('editorial rhythm: one section padding, the page itself never snaps, one short entrance, no desktop chat bubble', () => {
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
   assert.match(css, /\.section-shell \{\s*@apply px-5 py-20 sm:px-8 sm:py-24 lg:py-32;/, '80px mobile / 128px desktop')
   assert.match(css, /\.head-gap \{\s*margin-top: 1\.25rem;/)
   assert.match(css, /\.content-gap \{\s*margin-top: 3rem;/)
-  assert.ok(!/scroll-snap/.test(css), 'no scroll-snap')
-  assert.match(css, /translateY\(16px\)/)
-  assert.match(css, /opacity 700ms ease-out calc\(var\(--i, 0\) \* 90ms\)/)
+  assert.ok(!/scroll-snap-type: y/.test(css), 'only the photo row snaps')
+  assert.match(css, /animation: page-in 180ms ease-out backwards;/)
+  assert.ok(!/fade-up/.test(css), 'nothing on a page waits for its own entrance')
+  assert.equal(css.match(/overflow-x: hidden/g).length, 1, 'html and body both hidden breaks position: sticky')
   assert.match(css, /\.media-zoom,\s*\.media-zoom-sm \{\s*transition: transform 700ms ease-out;/)
   assert.match(css, /\.group:hover \.media-zoom \{\s*transform: scale\(1\.03\);/)
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.fade-up,[\s\S]*opacity: 1;/, 'reduced motion shows everything at once')
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.page-fade \{\s*animation: none;/, 'reduced motion shows everything at once')
   assert.match(css, /--header-h: 4\.5rem/)
 
   const home = readFileSync(new URL('../src/pages/HomePage.jsx', import.meta.url), 'utf8')

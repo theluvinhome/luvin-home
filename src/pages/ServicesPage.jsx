@@ -1,13 +1,11 @@
 import { Link } from "react-router-dom";
 import Breadcrumb from "../components/Breadcrumb";
 import { useContentQuery } from "../hooks/useContentQuery";
-import { step, useScrollReveal } from "../hooks/useScrollReveal";
 import { mergeServiceContent } from "../data/services";
 
 export default function ServicesPage() {
   const { data } = useContentQuery({ type: "service" });
   const services = mergeServiceContent(data);
-  useScrollReveal();
 
   return (
     <>
@@ -15,12 +13,12 @@ export default function ServicesPage() {
         <div className="site-container">
           <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Services" }]} />
           <div className="mt-8 max-w-2xl">
-            <p className="eyebrow fade-up">Services</p>
-            <h1 className="section-title head-gap fade-up" style={step(1)}>
+            <p className="eyebrow">Services</p>
+            <h1 className="section-title head-gap">
               Our Services
             </h1>
-            <span className="fade-up mt-6 block h-px w-14 bg-clay" style={step(2)} aria-hidden="true" />
-            <p className="fade-up mt-6 text-[1.05rem] leading-8 text-umber" style={step(2)}>
+            <span className="mt-6 block h-px w-14 bg-clay" aria-hidden="true" />
+            <p className="mt-6 text-[1.05rem] leading-8 text-umber">
               From design consultation to full-scale project execution, our team walks alongside you through
               every stage of your space&apos;s journey.
             </p>
@@ -28,7 +26,7 @@ export default function ServicesPage() {
 
           <ol className="mt-14 border-t border-oat lg:mt-20">
             {services.map((service, index) => (
-              <li key={service.slug} className="fade-up border-b border-oat" style={step(index)}>
+              <li key={service.slug} className="border-b border-oat">
                 <Link
                   to={`/services/${service.slug}`}
                   className="group grid items-baseline gap-x-10 gap-y-3 py-9 sm:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-cols-[6rem_minmax(0,1fr)_auto] lg:py-12"
@@ -55,14 +53,14 @@ export default function ServicesPage() {
 
       <section className="section-shell bg-linen">
         <div className="site-container max-w-3xl text-center">
-          <p className="eyebrow fade-up">Let&apos;s talk</p>
-          <h2 className="section-title head-gap fade-up" style={step(1)}>
+          <p className="eyebrow">Let&apos;s talk</p>
+          <h2 className="section-title head-gap">
             Tell us about your space.
           </h2>
-          <p className="fade-up mx-auto mt-6 max-w-xl text-[1.05rem] leading-8 text-umber" style={step(2)}>
+          <p className="mx-auto mt-6 max-w-xl text-[1.05rem] leading-8 text-umber">
             Share what you have in mind and we will reply on WhatsApp or email.
           </p>
-          <div className="fade-up mt-9" style={step(3)}>
+          <div className="mt-9">
             <Link to="/contact" className="btn-primary">
               Contact us
             </Link>

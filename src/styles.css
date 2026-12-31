@@ -16,7 +16,6 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
   /* No grey flash on tap. Every control gets its own :active state instead. */
   -webkit-tap-highlight-color: transparent;
@@ -48,6 +47,8 @@ a.premium-button {
 body {
   margin: 0;
   min-width: 320px;
+  /* Only here, never on html as well: with both, body scrolls by itself, which stops position: sticky and lets
+     the page scroll behind the photo viewer. */
   overflow-x: hidden;
   font-family: Jost, ui-sans-serif, system-ui, sans-serif;
   font-weight: 300;
@@ -199,22 +200,20 @@ section[id] {
     border-radius: 50% 50% 20px 20px / 24% 24% 20px 20px;
   }
 
-  /* Slow, subtle reveal on scroll: fade plus a 16px rise over 700ms, staggered by --i (90ms per step). */
-  .fade-up {
-    opacity: 0;
-    transform: translateY(16px);
-    transition:
-      opacity 700ms ease-out calc(var(--i, 0) * 90ms),
-      transform 700ms ease-out calc(var(--i, 0) * 90ms);
+  /* A row of photos that stops on each photo, without a scrollbar. */
+  .photo-row {
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
 
-  .fade-up.is-visible {
-    opacity: 1;
-    transform: translateY(0);
+  .photo-row::-webkit-scrollbar {
+    display: none;
   }
 
-  .fade-up-delay {
-    transition-delay: 60ms;
+  .photo-row > * {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 }
 
@@ -300,7 +299,7 @@ button.premium-button {
   }
 }
 
-/* Route changes fade in softly. */
+/* The only entrance on the site: a page change fades in briefly. Nothing on the page waits for its own turn. */
 @keyframes page-in {
   from {
     opacity: 0;
@@ -312,21 +311,13 @@ button.premium-button {
 }
 
 .page-fade {
-  animation: page-in 320ms ease-out both;
+  /* Not "both": a finished animation that keeps holding opacity traps the photo viewer below the header. */
+  animation: page-in 180ms ease-out backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .fade-up,
-  .fade-up.is-visible,
-  .fade-up-delay {
-    opacity: 1;
-    transform: none;
-    transition: none;
-    transition-delay: 0ms;
   }
 
   .hero-media,

@@ -3,7 +3,6 @@ import { useOutletContext, useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import Breadcrumb from "../components/Breadcrumb";
 import CatalogProductCard from "../components/CatalogProductCard";
-import { step, useScrollReveal } from "../hooks/useScrollReveal";
 import { formatProductCount } from "../lib/format";
 import { pageWindow } from "../lib/pagination";
 import { isListed } from "../lib/homeProducts";
@@ -60,7 +59,6 @@ export default function ProductsPage() {
   const activeCategory = collections.find((collection) => (collection.slug || slugify(collection.name)) === kategori);
   const hasActiveFilters = Boolean(kategori || q);
 
-  useScrollReveal();
 
   return (
     <section className="page-shell bg-cream">
@@ -74,12 +72,12 @@ export default function ProductsPage() {
         />
         <div className="mt-6 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow fade-up">Collection</p>
-            <h1 className="section-title mt-2 fade-up" style={step(1)}>
+            <p className="eyebrow">Collection</p>
+            <h1 className="section-title mt-2">
               {activeCategory ? activeCategory.name : "All Products"}
             </h1>
           </div>
-          <div className="fade-up relative w-full max-w-sm" style={step(2)}>
+          <div className="relative w-full max-w-sm">
             <Search size={17} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-umber" aria-hidden="true" />
             <input
               type="search"
@@ -94,7 +92,7 @@ export default function ProductsPage() {
 
         <div className="mt-6 flex flex-col gap-3 border-t border-oat pt-5 sm:flex-row sm:items-center sm:justify-between">
         {collections.length > 0 && (
-          <div className="fade-up flex flex-wrap items-center gap-2" style={step(3)}>
+          <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => updateParam("kategori", "")} className={chipClass(!kategori)}>
               All
             </button>
@@ -133,7 +131,6 @@ export default function ProductsPage() {
               <CatalogProductCard
                 key={product._id || `${productSlug(product)}-${index}`}
                 product={product}
-                index={index}
               />
             ))}
           </div>

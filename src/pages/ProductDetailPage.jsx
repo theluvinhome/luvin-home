@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { uniqueImages } from "../lib/cmsImage";
 import { Link, useOutletContext, useParams } from "react-router-dom";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Heart, Maximize2, MessageCircle, Scale, X } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Heart, MessageCircle, Scale, X } from "lucide-react";
 import Breadcrumb from "../components/Breadcrumb";
 import CatalogProductCard from "../components/CatalogProductCard";
 import ProductVisualPlaceholder from "../components/ProductVisualPlaceholder";
 import MaterialNotes from "../components/product/MaterialNotes";
+import PhotoGallery from "../components/product/PhotoGallery";
 import RoomFit from "../components/product/RoomFit";
 import SofaRoomFit from "../components/product/SofaRoomFit";
 import ServiceNotes from "../components/product/ServiceNotes";
 import { createWhatsAppLink } from "../config/contact";
 import { SHOW_WISHLIST_COMPARE } from "../config/features";
 import { askMessage } from "../lib/ask";
-import { step, useScrollReveal } from "../hooks/useScrollReveal";
 import { erpStockInfo, erpVariants, hasColourLabels, imageIndexForVariant, variantForImage } from "../lib/erpVariants";
 import { usableSofaSize, usableTableSize } from "../lib/roomFit";
 import { productSlug } from "../lib/slug";
+import { swipeStep } from "../lib/swipe";
 import { useSavedProducts } from "../context/SavedProductsContext";
 
 function ImageLightbox({ images, activeIndex, onClose, onNavigate }) {
@@ -25,12 +26,14 @@ function ImageLightbox({ images, activeIndex, onClose, onNavigate }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const previousFocus = useRef(null);
+  const swipeStart = useRef(null);
 
   // Move focus into the dialog and restore it to the trigger on close.
   useEffect(() => {
     previousFocus.current = document.activeElement;
     closeRef.current?.focus();
-    return () => previousFocus.current?.focus?.();
+    // Without scrolling: the trigger is the photo that was open first, and the row may show another one by now.
+    return () => previousFocus.current?.focus?.({ preventScroll: true });
   }, []);
 
   const requestClose = useCallback(() => {
@@ -94,7 +97,7 @@ function ImageLightbox({ images, activeIndex, onClose, onNavigate }) {
         type="button"
         onClick={requestClose}
         aria-label="Close image viewer"
-        className="absolute right-5 top-5 inline-grid h-11 w-11 place-items-center rounded-full border border-cream/30 text-cream transition hover:border-cream/60 hover:bg-cream/10 motion-safe:active:scale-95"
+        className="absolute right-5 top-5 z-10 inline-grid h-11 w-11 place-items-center rounded-full border border-cream/30 text-cream transition hover:border-cream/60 hover:bg-cream/10 motion-safe:active:scale-95"
       >
         <X size={20} />
       </button>
@@ -108,7 +111,7 @@ function ImageLightbox({ images, activeIndex, onClose, onNavigate }) {
               onNavigate((activeIndex - 1 + images.length) % images.length);
             }}
             aria-label="Previous image"
-            className="absolute left-3 top-1/2 inline-grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cream/30 text-cream transition hover:border-cream/60 hover:bg-cream/10 motion-safe:active:scale-95 sm:left-6"
+            className="absolute left-3 top-1/2 z-10 inline-grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cream/30 text-cream transition hover:border-cream/60 hover:bg-cream/10 motion-safe:active:scale-95 sm:left-6"
           >
             <ChevronLeft size={22} />
           </button>
@@ -119,7 +122,7 @@ function ImageLightbox({ images, activeIndex, onClose, onNavigate }) {
               onNavigate((activeIndex + 1) % images.length);
             }}
             aria-label="Next image"
-            className="absolute right-3 top-1/2 inline-grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cream/30 text-cream transition hover:border-cream/60 hover:bg-cream/10 motion-safe:active:scale-95 sm:right-6"
+            className="absolute right-3 top-1/2 z-10 inline-grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-cream/30 text-cream transition hover:border-cream/60 hover:bg-cream/10 motion-safe:active:scale-95 sm:right-6"
           >
             <ChevronRight size={22} />
           </button>
@@ -129,7 +132,15 @@ function ImageLightbox({ images, activeIndex, onClose, onNavigate }) {
       <img
         src={image?.url}
         alt={image?.altText || ""}
-        className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain"
+        draggable={false}
+        onPointerDown={(event) => { swipeStart.current = { x: event.clientX, y: event.clientY }; }}
+        onPointerUp={(event) => {
+          const direction = swipeStart.current ? swipeStep(swipeStart.current, { x: event.clientX, y: event.clientY }) : 0;
+          swipeStart.current = null;
+          if (direction && images.length > 1) onNavigate((activeIndex + direction + images.length) % images.length);
+        }}
+        className="relative max-h-[85vh] max-w-[90vw] rounded-lg object-contain"
+        style={{ touchAction: "pan-y pinch-zoom" }}
       />
 
       {images.length > 1 && (
@@ -164,7 +175,6 @@ export default function ProductDetailPage() {
   // The visitor's room size in cm; null until they set it, so an untouched default is never sent.
   const [room, setRoom] = useState(null);
   const { isWishlisted, toggleWishlist, isCompared, toggleCompare, compareFull } = useSavedProducts();
-  useScrollReveal();
 
   const product = useMemo(() => products.find((item) => productSlug(item) === slug), [products, slug]);
 
@@ -253,41 +263,9 @@ export default function ProductDetailPage() {
           />
 
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
-            <div className="fade-up min-w-0 self-start lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+            <div className="min-w-0 self-start lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
               {images.length > 0 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setIsLightboxOpen(true)}
-                    aria-label="View larger image"
-                    className="group relative block aspect-[5/4] w-full cursor-pointer overflow-hidden rounded-[1.25rem] border border-oat/80 bg-linen"
-                  >
-                    <img
-                      src={images[activeImage]?.url}
-                      alt={images[activeImage]?.altText || product.name}
-                      className="media-zoom-sm h-full w-full object-cover"
-                    />
-                    <span className="absolute right-4 top-4 inline-grid h-10 w-10 place-items-center rounded-full bg-cream/90 text-cocoa opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100">
-                      <Maximize2 size={16} aria-hidden="true" />
-                    </span>
-                  </button>
-                  {images.length > 1 && (
-                    <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
-                      {images.map((image, index) => (
-                        <button
-                          key={image.url}
-                          type="button"
-                          onClick={() => chooseImage(index)}
-                          aria-label={`View image ${index + 1} of ${images.length}`}
-                          aria-current={index === activeImage}
-                          className={`h-20 w-24 shrink-0 overflow-hidden rounded-xl border transition ${index === activeImage ? "border-clay" : "border-oat opacity-70 hover:opacity-100"}`}
-                        >
-                          <img src={image.url} alt="" className="h-full w-full object-cover" />
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </>
+                <PhotoGallery images={images} active={activeImage} name={product.name} onChoose={chooseImage} onOpen={() => setIsLightboxOpen(true)} />
               ) : (
                 <div className="overflow-hidden rounded-[1.25rem] border border-oat/80">
                   <ProductVisualPlaceholder category={product.category} />
@@ -305,14 +283,12 @@ export default function ProductDetailPage() {
             )}
 
             <div className="min-w-0">
-              {product.category && <p className="eyebrow fade-up">{product.category}</p>}
+              {product.category && <p className="eyebrow">{product.category}</p>}
               <h1
-                className="fade-up mt-5 text-balance font-display text-[clamp(2.5rem,4.4vw,3.75rem)] font-medium leading-[1.04] tracking-[-0.005em] text-cocoa"
-                style={step(1)}
-              >
+                className="mt-5 text-balance font-display text-[clamp(2.5rem,4.4vw,3.75rem)] font-medium leading-[1.04] tracking-[-0.005em] text-cocoa"              >
                 {product.name}
               </h1>
-              <span className="fade-up mt-6 block h-px w-14 bg-clay" style={step(2)} aria-hidden="true" />
+              <span className="mt-6 block h-px w-14 bg-clay" aria-hidden="true" />
 
               {(isUnavailable || isComingSoon) && (
                 <p className="mt-5 text-[0.72rem] font-medium uppercase tracking-[0.18em] text-clay-strong">
@@ -321,13 +297,13 @@ export default function ProductDetailPage() {
               )}
 
               {(product.shortDescription || product.productStory) && (
-                <p className="fade-up mt-6 max-w-xl text-[1.05rem] leading-8 text-umber" style={step(2)}>
+                <p className="mt-6 max-w-xl text-[1.05rem] leading-8 text-umber">
                   {product.productStory || product.shortDescription}
                 </p>
               )}
 
               {facts.length > 0 && (
-                <dl className="fade-up mt-8 flex flex-wrap justify-between gap-x-6 gap-y-4 border-y border-oat py-5" style={step(3)}>
+                <dl className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-4 border-y border-oat py-5">
                   {facts.map(([label, value]) => (
                     <div key={label}>
                       <dt className="text-[0.92rem] text-umber">{label}</dt>
@@ -338,7 +314,7 @@ export default function ProductDetailPage() {
               )}
 
               {showColours && (
-                <div className="fade-up mt-9" style={step(3)}>
+                <div className="mt-9">
                   <h2 className="eyebrow !text-[0.7rem]">Color options</h2>
                   <ul className="mt-4 flex flex-wrap gap-2.5" aria-label="Color options">
                     {variants.filter((variant) => variant.colour?.trim()).map((variant) => {
@@ -371,7 +347,7 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-              <div className="fade-up mt-9 flex flex-wrap gap-x-6 gap-y-3" style={step(4)}>
+              <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3">
                 <a href={whatsAppLink} target="_blank" rel="noopener noreferrer" className="btn-primary">
                   <MessageCircle size={17} aria-hidden="true" />
                   {isComingSoon ? "Notify Me via WhatsApp" : "Ask on WhatsApp"}
@@ -402,7 +378,7 @@ export default function ProductDetailPage() {
               </div>
 
               {specs.length > 0 && (
-                <div className="fade-up mt-12 border-t border-oat pt-8">
+                <div className="mt-12 border-t border-oat pt-8">
                   <h2 className="eyebrow !text-[0.7rem]">Specifications</h2>
                   <dl className="mt-4 divide-y divide-oat">
                     {specs.map((spec) => (
@@ -416,7 +392,7 @@ export default function ProductDetailPage() {
               )}
 
               {product.benefits?.length > 0 && (
-                <div className="fade-up mt-10 border-t border-oat pt-8">
+                <div className="mt-10 border-t border-oat pt-8">
                   <h2 className="eyebrow !text-[0.7rem]">Made for Living</h2>
                   <ul className="mt-4 space-y-2.5 text-[0.95rem] leading-7 text-umber">
                     {product.benefits.map((benefit) => (
@@ -441,13 +417,13 @@ export default function ProductDetailPage() {
       {related.length > 0 && (
         <section className="section-shell bg-linen" aria-labelledby="related-heading">
           <div className="site-container">
-            <p className="eyebrow fade-up">More to explore</p>
-            <h2 id="related-heading" className="section-title head-gap fade-up" style={step(1)}>
+            <p className="eyebrow">More to explore</p>
+            <h2 id="related-heading" className="section-title head-gap">
               You may also like
             </h2>
             <div className="content-gap grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
-              {related.map((item, index) => (
-                <CatalogProductCard key={item._id || productSlug(item)} product={item} index={index} />
+              {related.map((item) => (
+                <CatalogProductCard key={item._id || productSlug(item)} product={item} />
               ))}
             </div>
           </div>

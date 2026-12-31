@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import {homepageEditorView, validateHomepageInput} from '../api/_lib/homepage.js'
 import {colourSwatch} from '../src/data/colourSwatches.js'
 import {mission, orderSteps, segments, vision} from '../src/data/homeCopy.js'
 import {availabilityNote} from '../src/lib/erpVariants.js'
 import {homeProducts, isListed, landscapeFromUrl, MAX_HOME_PRODUCTS} from '../src/lib/homeProducts.js'
-import {coverPhoto, placeTag, tagPosition} from '../src/lib/roomPhoto.js'
+import {coverPhoto} from '../src/lib/roomPhoto.js'
 
 const input = (change) => validateHomepageInput({heroTitle: 'T', vision, mission, segments, ...change})
 const tag = (productId, x = 50, y = 50) => ({productId, x, y})
@@ -32,12 +33,6 @@ test('room hero: too many, repeated or incomplete tags are refused', () => {
   ]) assert.ok('errors' in input({heroTags}), JSON.stringify(heroTags))
 })
 
-test('a click on the photo becomes a percentage inside the photo', () => {
-  const box = {left: 100, top: 50, width: 400, height: 200}
-  assert.deepEqual(tagPosition({x: 300, y: 100}, box), {x: 50, y: 25})
-  assert.deepEqual(tagPosition({x: 90, y: 400}, box), {x: 0, y: 100})
-})
-
 test('the photo always covers its frame, and a phone keeps the first product in view', () => {
   for (const frame of [{width: 375, height: 350}, {width: 900, height: 420}, {width: 1280, height: 600}, {width: 2560, height: 600}]) {
     for (const ratio of [0.7, 1.5, 2.4]) {
@@ -50,18 +45,7 @@ test('the photo always covers its frame, and a phone keeps the first product in 
   }
   const phone = {width: 375, height: 350}
   const photo = coverPhoto(phone, 1.5, 59)
-  const sofa = placeTag(tag('sofa', 59, 70), photo, phone)
-  assert.ok(Math.abs(sofa.left - phone.width / 2) < 1)
-  assert.equal(placeTag(tag('armchair', 20.5, 62), photo, phone), null, 'a product that is cropped away has no tag')
-})
-
-test('a tag label opens towards the side with room', () => {
-  const frame = {width: 1000, height: 500}
-  const photo = {left: 0, top: 0, width: 1000, height: 500}
-  assert.equal(placeTag(tag('a', 20, 50), photo, frame).labelSide, 'right')
-  const right = placeTag(tag('a', 95, 50), photo, frame)
-  assert.equal(right.labelSide, 'left')
-  assert.ok(right.labelWidth > 0 && right.labelWidth < right.left)
+  assert.ok(Math.abs(photo.left + 0.59 * photo.width - phone.width / 2) < 1, 'the sofa is in the middle of the phone')
 })
 
 test('homepage products: featured and listed, in sort order, at most six, never empty by accident', () => {
@@ -96,4 +80,10 @@ test('colour dots only for known names; stock notes match the catalogue', () => 
 test('how to order has three steps and states no price', () => {
   assert.equal(orderSteps.length, 3)
   assert.ok(!/Rp|IDR|\d/.test(JSON.stringify(orderSteps)))
+})
+
+test('the homepage photo carries no product names, but keeps the saved place in view', () => {
+  const hero = readFileSync(new URL('../src/components/home/RoomHero.jsx', import.meta.url), 'utf8')
+  assert.ok(!/product\.name|to=\{`\/products/.test(hero))
+  assert.match(hero, /heroTags\?\.\[0\]\?\.x/)
 })
