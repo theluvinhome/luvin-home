@@ -7,4 +7,7 @@ export function sofaShape({ width }) {
   return { arm, inner, cushions, cushionWidth: inner / cushions };
 }
 
+/** The homepage's part of the 540 x 440 plan: the 350 x 300 cm room with a small margin. */
+export const CLOSE_UP_VIEW = "91 66 358 308";
+
 export const SOFA_FILL = "fill-[#CDB193] stroke-cocoa";

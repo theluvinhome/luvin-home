@@ -1,11 +1,12 @@
 import { metres, roomFit } from "../../lib/roomFit";
+import { CLOSE_UP_VIEW } from "../../lib/sofaShape";
 
 const CX = 270;
 const CY = 220;
 
 /**
  * The room from above, to scale. Text is larger on phones, where the drawing is shown smaller.
- * `closeUp` (the homepage) fills the drawing with this one room and writes the table's size on it.
+ * `closeUp` is the homepage's frame, the same one as in SofaPlan.
  */
 export default function RoomPlan({ table, room, closeUp = false }) {
   const fit = roomFit(table, room);
@@ -21,10 +22,10 @@ export default function RoomPlan({ table, room, closeUp = false }) {
 
   return (
     <svg
-      viewBox={closeUp ? `${x - 4} ${y - 4} ${room.width + 8} ${room.length + 8}` : "0 0 540 440"}
+      viewBox={closeUp ? CLOSE_UP_VIEW : "0 0 540 440"}
       role="img"
       aria-label={`Top view, to scale: ${metres(room.width)} by ${metres(room.length)} room with the table in the centre`}
-      className={`block h-auto w-full font-sans ${closeUp ? "text-[13px] lg:text-[11.5px]" : "order-first text-[25px] lg:order-none lg:text-[17px]"}`}
+      className={`block h-auto w-full font-sans ${closeUp ? "text-[16px] lg:text-[12px]" : "order-first text-[25px] lg:order-none lg:text-[17px]"}`}
     >
       <rect x={x} y={y} width={room.width} height={room.length} className={`${closeUp ? "fill-form-card" : "fill-cream"} stroke-cocoa`} strokeWidth={closeUp ? 3 : 4} />
       <g transform={`translate(${CX} ${CY}) rotate(${fit.turned ? 90 : 0})`}>
@@ -33,7 +34,6 @@ export default function RoomPlan({ table, room, closeUp = false }) {
         )))}
         <rect x={-long / 2} y={-short / 2} width={long} height={short} rx="3" className="fill-white stroke-cocoa" strokeWidth="1.5" />
       </g>
-      {closeUp && <text x={CX} y={CY} dy=".35em" textAnchor="middle" className="fill-cocoa">{table.length} × {table.width} cm</text>}
       {fit.level !== "none" && (
         <>
           <path

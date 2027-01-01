@@ -1,13 +1,13 @@
 import { Fragment, useMemo } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 import { Search, X } from "lucide-react";
-import Breadcrumb from "../components/Breadcrumb";
-import CatalogProductCard from "../components/CatalogProductCard";
+import PageHead from "../components/PageHead";
+import ProductGrid from "../components/ProductGrid";
 import { formatProductCount } from "../lib/format";
 import { pageWindow } from "../lib/pagination";
 import { isListed } from "../lib/homeProducts";
 import { normalizeSearch } from "../lib/search";
-import { productCategorySlug, productSlug, slugify } from "../lib/slug";
+import { productCategorySlug, slugify } from "../lib/slug";
 
 const PAGE_SIZE = 9;
 
@@ -53,7 +53,7 @@ export default function ProductsPage() {
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const paged = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const paged = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
   const pageNumbers = pageWindow(currentPage, totalPages);
 
   const activeCategory = collections.find((collection) => (collection.slug || slugify(collection.name)) === kategori);
@@ -63,20 +63,15 @@ export default function ProductsPage() {
   return (
     <section className="page-shell bg-cream">
       <div className="site-container">
-        <Breadcrumb
+        <PageHead
           items={
             activeCategory
               ? [{ label: "Home", to: "/" }, { label: "Products", to: "/products" }, { label: activeCategory.name }]
               : [{ label: "Home", to: "/" }, { label: "Products" }]
           }
-        />
-        <div className="mt-6 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <div>
-            <p className="eyebrow">Collection</p>
-            <h1 className="section-title mt-2">
-              {activeCategory ? activeCategory.name : "All Products"}
-            </h1>
-          </div>
+          title={activeCategory ? activeCategory.name : "All products"}
+          intro={activeCategory ? "" : "Sofas, sofa beds, and dining pieces. Open one to see its size, materials, and colours."}
+        >
           <div className="relative w-full max-w-sm">
             <Search size={17} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-umber" aria-hidden="true" />
             <input
@@ -88,9 +83,9 @@ export default function ProductsPage() {
               className="w-full rounded-full border border-oat bg-form-card py-3 pl-12 pr-5 text-[0.95rem] text-cocoa placeholder:text-umber/70 focus:border-clay focus:outline-none"
             />
           </div>
-        </div>
+        </PageHead>
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-oat pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-oat pt-5 sm:flex-row sm:items-center sm:justify-between">
         {collections.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => updateParam("kategori", "")} className={chipClass(!kategori)}>
@@ -126,14 +121,7 @@ export default function ProductsPage() {
 
         <h2 className="sr-only">Product catalogue</h2>
         {paged.length > 0 ? (
-          <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
-            {paged.map((product, index) => (
-              <CatalogProductCard
-                key={product._id || `${productSlug(product)}-${index}`}
-                product={product}
-              />
-            ))}
-          </div>
+          <ProductGrid products={paged} className="mt-9" />
         ) : (
           <p className="mt-16 text-center text-umber">
             {hasActiveFilters ? "No products match these filters." : "No products are available yet."}

@@ -76,7 +76,7 @@ export default function PhotoGallery({ images, active, name, onChoose, onOpen })
           ref={trackRef}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
-          className="photo-row flex aspect-[5/4] w-full overflow-x-auto overflow-y-hidden rounded-[1.25rem] border border-oat/80 bg-linen"
+          className="photo-row flex aspect-[5/4] w-full overflow-x-auto overflow-y-hidden rounded bg-linen"
         >
           {images.map((image, index) => (
             <button
@@ -105,7 +105,7 @@ export default function PhotoGallery({ images, active, name, onChoose, onOpen })
               onClick={() => onChoose(index)}
               aria-label={`View image ${index + 1} of ${images.length}`}
               aria-current={index === active}
-              className={`h-20 w-24 shrink-0 overflow-hidden rounded-xl border transition ${index === active ? "border-clay" : "border-oat opacity-70 hover:opacity-100"}`}
+              className={`h-20 w-24 shrink-0 overflow-hidden rounded border transition ${index === active ? "border-clay" : "border-oat opacity-70 hover:opacity-100"}`}
             >
               <img src={image.url} alt="" draggable={false} className="h-full w-full object-cover" />
             </button>

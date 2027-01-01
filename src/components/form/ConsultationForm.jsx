@@ -106,7 +106,7 @@ export default function ConsultationForm({ serviceName, serviceSlug, whatsAppNum
   if (status === "success") {
     const followUpMessage = `Hello Luvin Home, I just submitted a consultation request for the ${serviceName} service. My name is ${form.name || ""}.`;
     return (
-      <div className="rounded-[1.5rem] border border-clay/30 bg-linen p-8 text-center">
+      <div className="rounded bg-form-card p-8 text-center">
         <CheckCircle2 className="mx-auto text-clay-strong" size={40} />
         <h3 className="mt-4 font-display text-2xl text-cocoa">Request Sent</h3>
         <p className="mt-2 text-cocoa/[0.68]">Our team will reach out to you shortly. You can also chat with us directly on WhatsApp.</p>
@@ -123,7 +123,7 @@ export default function ConsultationForm({ serviceName, serviceSlug, whatsAppNum
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 rounded-[1.5rem] border border-oat/[0.55] bg-cream p-6 sm:p-8" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-5 rounded bg-form-card p-6 sm:p-9" noValidate>
       <input
         type="text"
         // Not named "company": browsers autofill fields by name and would fill this trap for real customers.

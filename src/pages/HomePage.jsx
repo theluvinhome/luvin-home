@@ -2,13 +2,13 @@ import { useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import HomeCollection from "../components/home/HomeCollection";
+import RoomChoice from "../components/home/RoomChoice";
 import RoomHero from "../components/home/RoomHero";
-import TableFit from "../components/home/TableFit";
+import Steps from "../components/Steps";
 import { heroOverlayValue, vision as defaultVision, mission as defaultMission, segments as defaultSegments, orderSteps, splitEmphasis, splitMissionLine } from "../data/homeCopy";
 import { cmsImageSrcSet } from "../lib/cmsImage";
-import { homeProducts, isListed } from "../lib/homeProducts";
-import { usableTableSize } from "../lib/roomFit";
-import { productSlug } from "../lib/slug";
+import { homeProducts } from "../lib/homeProducts";
+import { fitPieces } from "../lib/roomFit";
 
 /** Internal targets use the router (no full reload); anything else is a plain link. */
 function SmartLink({ to, className, children }) {
@@ -156,15 +156,7 @@ function OrderSection() {
     <section id="how-to-order" className="section-shell bg-cream !pt-0" aria-labelledby="order-heading">
       <div className="site-container">
         <h2 id="order-heading" className="section-title">How to order</h2>
-        <ol className="mt-8 grid gap-7 md:grid-cols-3 md:gap-11 lg:mt-10">
-          {orderSteps.map((item, index) => (
-            <li key={item.title} className="grid grid-cols-[2.9rem_1fr] md:block">
-              <span className="row-span-2 font-display text-[2.5rem] font-medium leading-none text-clay [font-variant-numeric:lining-nums] md:text-5xl" aria-hidden="true">{index + 1}</span>
-              <h3 className="mb-1.5 mt-1 font-display text-[1.6rem] font-medium leading-tight text-cocoa md:mt-3">{item.title}</h3>
-              <p className="leading-7 text-umber">{item.text}</p>
-            </li>
-          ))}
-        </ol>
+        <Steps items={orderSteps} className="mt-9 lg:mt-12" />
       </div>
     </section>
   );
@@ -193,19 +185,14 @@ function BeliefSection({ vision, mission }) {
   );
 }
 
-/** The table shown in the "will it fit" section. The slug stays the same when a product is renamed. */
-const FIT_TABLE_SLUG = "aurelia-131-sintered-stone-dining-table";
-
 export default function HomePage() {
   const { homepage, products } = /** @type {any} */ (useOutletContext());
-
 
   const vision = homepage.vision || defaultVision;
   const mission = Array.isArray(homepage.mission) && homepage.mission.length ? homepage.mission : defaultMission;
   const segments = Array.isArray(homepage.segments) && homepage.segments.length ? homepage.segments : defaultSegments;
   const pieces = useMemo(() => homeProducts(products), [products]);
-  const table = products.find((product) => productSlug(product) === FIT_TABLE_SLUG && isListed(product));
-  const tableSize = usableTableSize(table);
+  const sizedPieces = useMemo(() => fitPieces(products), [products]);
 
   return (
     <>
@@ -213,7 +200,7 @@ export default function HomePage() {
         ? <RoomHero homepage={homepage} hasCollection={pieces.length > 0} />
         : <Hero homepage={homepage} />}
       {pieces.length > 0 && <HomeCollection products={pieces} />}
-      {tableSize && <TableFit product={table} size={tableSize} />}
+      {sizedPieces.length > 0 && <RoomChoice pieces={sizedPieces} />}
       <SpacesSection segments={segments} />
       <OrderSection />
       <BeliefSection vision={vision} mission={mission} />

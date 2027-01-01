@@ -1,6 +1,6 @@
 import { useOutletContext, useSearchParams } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
-import Breadcrumb from "../components/Breadcrumb";
+import PageHead from "../components/PageHead";
 import ContactForm from "../components/form/ContactForm";
 import { createWhatsAppLink, formatDeliveryArea, formatHours, formatWhatsAppDisplay } from "../config/contact";
 import { segments as defaultSegments } from "../data/homeCopy";
@@ -9,7 +9,7 @@ function DetailRow({ label, children }) {
   if (!children) return null;
   return (
     <div className="flex items-baseline justify-between gap-6 border-b border-hair py-3.5">
-      <dt className="text-[0.7rem] font-normal uppercase tracking-[0.2em] text-umber">{label}</dt>
+      <dt className="text-umber">{label}</dt>
       <dd className="text-right text-[1rem] text-cocoa">{children}</dd>
     </div>
   );
@@ -26,24 +26,14 @@ export default function ContactPage() {
   return (
     <section className="page-shell bg-cream">
       <div className="site-container">
-        <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <PageHead
+          items={[{ label: "Home", to: "/" }, { label: "Contact" }]}
+          title="Let's talk about your space."
+          intro="Tell us a little about your space, or chat with us directly on WhatsApp."
+        />
+        <div className="grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-[4.5rem]">
           <div>
-            <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Contact" }]} />
-            <p className="eyebrow mt-8 flex items-center gap-4">
-              <span className="h-px w-10 bg-clay" aria-hidden="true" />
-              <span>Contact</span>
-            </p>
-            <h1 className="section-title mt-4 max-w-[13ch]">
-              Let&apos;s talk about <em className="font-medium italic text-clay-strong">your space.</em>
-            </h1>
-            <p className="mt-5 max-w-md text-[1.05rem] leading-8 text-umber">
-              Tell us a little about your space, or chat with us directly on WhatsApp.
-            </p>
-            <a href={whatsAppLink} target="_blank" rel="noopener noreferrer" className="btn-primary mt-7">
-              <MessageCircle size={15} aria-hidden="true" /> Chat on WhatsApp
-            </a>
-
-            <dl className="mt-9 max-w-md border-t border-hair">
+            <dl className="border-t border-hair">
               <DetailRow label="Hours">{formatHours(siteSettings.operatingHours)}</DetailRow>
               <DetailRow label="Delivery">{formatDeliveryArea(siteSettings.deliveryArea)}</DetailRow>
               <DetailRow label="WhatsApp">
@@ -61,9 +51,12 @@ export default function ContactPage() {
               <DetailRow label="Address">{siteSettings.businessAddress}</DetailRow>
               <DetailRow label="Email">{siteSettings.email}</DetailRow>
             </dl>
+            <a href={whatsAppLink} target="_blank" rel="noopener noreferrer" className="btn-primary mt-7">
+              <MessageCircle size={15} aria-hidden="true" /> Chat on WhatsApp
+            </a>
 
             {siteSettings.businessAddress && (
-              <div className="mt-8 aspect-[4/3] max-w-md overflow-hidden rounded-[20px] border border-hair">
+              <div className="mt-8 aspect-[4/3] overflow-hidden rounded border border-hair">
                 <iframe
                   title="Luvin Home Location"
                   src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
@@ -79,12 +72,12 @@ export default function ContactPage() {
         </div>
 
         {faqs?.length > 0 && (
-          <div className="mt-20 border-t border-hair pt-12">
-            <p className="eyebrow">Frequently asked questions</p>
+          <div className="mt-[4.75rem] border-t border-hair pt-12 lg:mt-28">
+            <h2 className="section-title">Frequently asked questions</h2>
             <div className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2">
               {faqs.map((faq) => (
                 <div key={faq.question}>
-                  <p className="font-display text-[1.4rem] font-medium leading-snug text-cocoa">{faq.question}</p>
+                  <h3 className="font-display text-[1.4rem] font-medium leading-snug text-cocoa">{faq.question}</h3>
                   <p className="mt-2 text-[0.97rem] leading-7 text-umber">{faq.answer}</p>
                 </div>
               ))}

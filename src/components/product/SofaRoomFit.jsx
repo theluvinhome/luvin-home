@@ -1,24 +1,15 @@
 import { Link } from "react-router-dom";
-import { DEFAULT_LIVING_ROOM, sofaFit, sofaForWall } from "../../lib/roomFit";
+import { DEFAULT_LIVING_ROOM, sofaFit, sofaForWall, sofaVerdict } from "../../lib/roomFit";
 import { productSlug } from "../../lib/slug";
 import RoomCheck from "./RoomCheck";
 import SofaDimensions from "./SofaDimensions";
 import SofaPlan from "./SofaPlan";
 
-function verdict({ kind, width, depth }, { level, side, front, over }) {
-  if (level === "wide") return ["It is too wide for this wall", `The ${kind} is ${width} cm wide, ${over} cm more than your wall.`];
-  if (level === "none") return ["It is too deep for this room", `The ${kind} is ${depth} cm deep, which leaves no space in front.`];
-  const space = side > 0 ? `About ${side} cm is left on each side and ${front} cm in front.` : `It fills the whole wall, with ${front} cm in front.`;
-  if (level === "tight") return ["It will feel tight", `${space} That is little room to walk past. Ask us before you order.`];
-  if (level === "fits") return ["It fits", `${space} One person can walk past, with little room for a coffee table.`];
-  return ["It fits comfortably", `${space} People can walk past while others are seated.`];
-}
-
 /** The room check for a sofa or armchair standing against a wall. */
 export default function SofaRoomFit({ size, product, products, room, onRoomChange, whatsAppLink }) {
   const current = room || DEFAULT_LIVING_ROOM;
   const fit = sofaFit(size, current);
-  const [title, detail] = verdict(size, fit);
+  const [title, detail] = sofaVerdict(size, fit);
   const other = fit.level === "wide" ? sofaForWall(products, product, current.wall) : null;
 
   return (

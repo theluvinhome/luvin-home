@@ -3,10 +3,10 @@ import { uniqueImages } from "../lib/cmsImage";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Heart, MessageCircle, Scale, X } from "lucide-react";
 import Breadcrumb from "../components/Breadcrumb";
-import CatalogProductCard from "../components/CatalogProductCard";
 import ProductVisualPlaceholder from "../components/ProductVisualPlaceholder";
 import MaterialNotes from "../components/product/MaterialNotes";
 import PhotoGallery from "../components/product/PhotoGallery";
+import RelatedProducts from "../components/product/RelatedProducts";
 import RoomFit from "../components/product/RoomFit";
 import SofaRoomFit from "../components/product/SofaRoomFit";
 import ServiceNotes from "../components/product/ServiceNotes";
@@ -244,11 +244,6 @@ export default function ProductDetailPage() {
   const compared = isCompared(slug);
   const compareDisabled = !compared && compareFull;
 
-  const related = products
-    .filter((item) => item !== product && productSlug(item) !== slug && item.status !== "draft" && item.status !== "archived")
-    .sort((a, b) => Number(b.collection?.slug === product.collection?.slug) - Number(a.collection?.slug === product.collection?.slug))
-    .slice(0, 3);
-
   return (
     <>
       <section className="page-shell bg-cream">
@@ -262,12 +257,12 @@ export default function ProductDetailPage() {
             ]}
           />
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+          <div className="mt-7 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
             <div className="min-w-0 self-start lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
               {images.length > 0 ? (
                 <PhotoGallery images={images} active={activeImage} name={product.name} onChoose={chooseImage} onOpen={() => setIsLightboxOpen(true)} />
               ) : (
-                <div className="overflow-hidden rounded-[1.25rem] border border-oat/80">
+                <div className="overflow-hidden rounded">
                   <ProductVisualPlaceholder category={product.category} />
                 </div>
               )}
@@ -283,12 +278,7 @@ export default function ProductDetailPage() {
             )}
 
             <div className="min-w-0">
-              {product.category && <p className="eyebrow">{product.category}</p>}
-              <h1
-                className="mt-5 text-balance font-display text-[clamp(2.5rem,4.4vw,3.75rem)] font-medium leading-[1.04] tracking-[-0.005em] text-cocoa"              >
-                {product.name}
-              </h1>
-              <span className="mt-6 block h-px w-14 bg-clay" aria-hidden="true" />
+              <h1 className="section-title">{product.name}</h1>
 
               {(isUnavailable || isComingSoon) && (
                 <p className="mt-5 text-[0.72rem] font-medium uppercase tracking-[0.18em] text-clay-strong">
@@ -297,7 +287,7 @@ export default function ProductDetailPage() {
               )}
 
               {(product.shortDescription || product.productStory) && (
-                <p className="mt-6 max-w-xl text-[1.05rem] leading-8 text-umber">
+                <p className="mt-3.5 max-w-xl text-[1.05rem] leading-8 text-umber">
                   {product.productStory || product.shortDescription}
                 </p>
               )}
@@ -414,21 +404,7 @@ export default function ProductDetailPage() {
       {materialNotes.length > 0 && <MaterialNotes notes={materialNotes} image={images[0]} closeUp={Boolean(tableSize)} />}
       {serviceNotes.length > 0 && <ServiceNotes notes={serviceNotes} />}
 
-      {related.length > 0 && (
-        <section className="section-shell bg-linen" aria-labelledby="related-heading">
-          <div className="site-container">
-            <p className="eyebrow">More to explore</p>
-            <h2 id="related-heading" className="section-title head-gap">
-              You may also like
-            </h2>
-            <div className="content-gap grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
-              {related.map((item) => (
-                <CatalogProductCard key={item._id || productSlug(item)} product={item} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <RelatedProducts product={product} products={products} />
     </>
   );
 }

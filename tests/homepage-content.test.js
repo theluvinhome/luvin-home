@@ -292,8 +292,8 @@ test('full-bleed overlay strength: 20-60 percent, default 40, in the editor, the
 
 test('inner pages share the 1200px container with the header, and the footer is tight', () => {
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
-  assert.match(css, /\.page-shell \{\s*@apply px-5 pb-16 sm:px-8 lg:pb-24;\s*padding-top: calc\(var\(--header-h\) \+ 2rem\);/)
-  assert.match(css, /padding-top: calc\(var\(--header-h\) \+ 3\.5rem\);/)
+  assert.match(css, /\.page-shell \{\s*@apply px-5 pb-\[4\.75rem\] sm:px-8 sm:pb-24 lg:pb-28;\s*padding-top: calc\(var\(--header-h\) \+ 1\.75rem\);/)
+  assert.match(css, /padding-top: calc\(var\(--header-h\) \+ 3rem\);/)
   const nav = readFileSync(new URL('../src/components/Navbar.jsx', import.meta.url), 'utf8')
   assert.match(nav, /<nav className="safe-x px-5 py-3\.5 sm:px-8">\s*[\s\S]*?<div className="site-container/, 'the header container has the same outer padding as page sections')
   for (const page of ['ProductsPage', 'ProductDetailPage', 'ServicesPage', 'ServiceDetailPage', 'ContactPage']) {
@@ -335,7 +335,7 @@ test('hero style: arch or full-bleed, anything else falls back to arch, and it i
 
 test('editorial rhythm: one section padding, the page itself never snaps, one short entrance, no desktop chat bubble', () => {
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
-  assert.match(css, /\.section-shell \{\s*@apply px-5 py-20 sm:px-8 sm:py-24 lg:py-32;/, '80px mobile / 128px desktop')
+  assert.match(css, /\.section-shell \{\s*@apply px-5 py-\[4\.75rem\] sm:px-8 sm:py-24 lg:py-28;/, '76px mobile / 112px desktop')
   assert.match(css, /\.head-gap \{\s*margin-top: 1\.25rem;/)
   assert.match(css, /\.content-gap \{\s*margin-top: 3rem;/)
   assert.ok(!/scroll-snap-type: y/.test(css), 'only the photo row snaps')

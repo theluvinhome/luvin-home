@@ -1,7 +1,8 @@
+import { useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { HeartOff } from "lucide-react";
 import Breadcrumb from "../components/Breadcrumb";
-import CatalogProductCard from "../components/CatalogProductCard";
+import ProductGrid from "../components/ProductGrid";
 import { useSavedProducts } from "../context/SavedProductsContext";
 import { productSlug } from "../lib/slug";
 
@@ -9,7 +10,7 @@ export default function WishlistPage() {
   const { products } = /** @type {any} */ (useOutletContext());
   const { wishlist } = useSavedProducts();
 
-  const savedProducts = products.filter((product) => wishlist.includes(productSlug(product)));
+  const savedProducts = useMemo(() => products.filter((product) => wishlist.includes(productSlug(product))), [products, wishlist]);
 
   return (
     <section className="page-shell bg-cream">
@@ -23,14 +24,7 @@ export default function WishlistPage() {
         </div>
 
         {savedProducts.length > 0 ? (
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {savedProducts.map((product, index) => (
-              <CatalogProductCard
-                key={product._id || `${productSlug(product)}-${index}`}
-                product={product}
-              />
-            ))}
-          </div>
+          <ProductGrid products={savedProducts} className="mt-12" />
         ) : (
           <div className="mt-16 flex flex-col items-center gap-4 text-center">
             <HeartOff size={40} className="text-cocoa/30" aria-hidden="true" />
