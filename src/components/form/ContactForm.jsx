@@ -94,7 +94,7 @@ export default function ContactForm({ segments, initialSegment = "" }) {
     }
   };
 
-  const card = "scroll-mt-28 rounded-[24px] border border-hair bg-form-card p-7 shadow-[0_24px_60px_rgba(43,31,24,0.07)] sm:p-9";
+  const card = "scroll-mt-28 rounded bg-form-card p-6 sm:p-9";
 
   if (status === "success") {
     return (

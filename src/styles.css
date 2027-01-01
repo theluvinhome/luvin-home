@@ -92,22 +92,21 @@ section[id] {
 
 @layer components {
   /* One editorial rhythm for the whole site:
-     - every section has the same padding: 80px (mobile) / 96px (tablet) / 128px (desktop), top and bottom
+     - every section has the same padding: 76px (mobile) / 96px (tablet) / 112px (desktop), top and bottom
      - eyebrow -> title is always 20px (.head-gap), title -> content 48px / 64px (.content-gap)
      - content sits in a centred 1200px container; only backgrounds and the hero photo run full width
      - the arch and full-bleed heroes are one full screen; the other sections follow their content */
   .section-shell {
-    @apply px-5 py-20 sm:px-8 sm:py-24 lg:py-32;
+    @apply px-5 py-[4.75rem] sm:px-8 sm:py-24 lg:py-28;
     padding-left: max(1.25rem, env(safe-area-inset-left));
     padding-right: max(1.25rem, env(safe-area-inset-right));
   }
 
-  /* Inner pages (products, services, contact, ...): the same 1200px container as the header, a tight
-     page header (32px mobile / 56px desktop below the fixed header) and modest bottom space. The 128px
-     rhythm above is for the homepage sections only. */
+  /* Inner pages (products, services, contact, ...): the same 1200px container as the header, starting 28px (mobile)
+     or 48px (desktop) below the fixed header, with the same bottom space as the sections above. */
   .page-shell {
-    @apply px-5 pb-16 sm:px-8 lg:pb-24;
-    padding-top: calc(var(--header-h) + 2rem);
+    @apply px-5 pb-[4.75rem] sm:px-8 sm:pb-24 lg:pb-28;
+    padding-top: calc(var(--header-h) + 1.75rem);
     padding-left: max(1.25rem, env(safe-area-inset-left));
     padding-right: max(1.25rem, env(safe-area-inset-right));
   }
@@ -121,7 +120,7 @@ section[id] {
 
   @media (min-width: 1024px) {
     .page-shell {
-      padding-top: calc(var(--header-h) + 3.5rem);
+      padding-top: calc(var(--header-h) + 3rem);
     }
   }
 
@@ -144,7 +143,7 @@ section[id] {
   }
 
   .section-title {
-    @apply text-balance font-display text-[clamp(2.125rem,3.6vw,3.125rem)] font-medium leading-[1.08] tracking-[-0.005em] text-cocoa;
+    @apply text-balance font-display lining-nums text-[clamp(2.125rem,3.6vw,3.125rem)] font-medium leading-[1.08] tracking-[-0.005em] text-cocoa;
   }
 
   .section-kicker {
@@ -195,9 +194,21 @@ section[id] {
     border-radius: 999px 999px 20px 20px;
   }
 
-  /* A shallower arch for product photos: a gentle dome on top, so the frame stays short. */
-  .arch-soft {
-    border-radius: 50% 50% 20px 20px / 24% 24% 20px 20px;
+  /* Product lists. cqw is the list's own width, so a landscape photo (two columns) and the portrait photos (one
+     column) beside it get exactly the same height. */
+  .product-grid {
+    @apply grid grid-cols-2 gap-x-3.5 gap-y-9 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-[3.25rem];
+    container-type: inline-size;
+  }
+
+  .product-shot {
+    height: calc((100cqw - 0.875rem) / 1.5);
+  }
+
+  @media (min-width: 1024px) {
+    .product-shot {
+      height: calc((100cqw - 4.5rem) / 3);
+    }
   }
 
   /* A row of photos that stops on each photo, without a scrollbar. */

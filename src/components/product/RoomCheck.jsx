@@ -14,7 +14,7 @@ export default function RoomCheck({ intro, drawing, plan, heading, sliders, curr
         <p className="mt-4 max-w-2xl leading-7 text-umber">{intro}</p>
         {drawing}
 
-        <div className="mt-12 grid items-center gap-6 rounded-[1.25rem] bg-form-card px-5 py-7 sm:p-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
+        <div className="mt-12 grid items-center gap-6 rounded bg-form-card px-5 py-7 sm:p-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
           <div>
             <h3 className="font-display text-[1.65rem] font-medium leading-tight text-cocoa">{heading}</h3>
             {sliders.map(({ key, label, min, max }) => (

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import Breadcrumb from "../components/Breadcrumb";
-import CatalogProductCard from "../components/CatalogProductCard";
+import ProductGrid from "../components/ProductGrid";
 import { useContentQuery } from "../hooks/useContentQuery";
 import { cmsImageUrl } from "../lib/cmsImage";
 
@@ -100,11 +100,7 @@ export default function ProjectDetailPage() {
         {relatedProducts.length > 0 && (
           <div className="mt-16">
             <p className="section-kicker">Products in This Project</p>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {relatedProducts.map((product) => (
-                <CatalogProductCard key={product._id} product={product} />
-              ))}
-            </div>
+            <ProductGrid products={relatedProducts} className="mt-6" />
           </div>
         )}
       </div>

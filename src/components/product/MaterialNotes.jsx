@@ -6,7 +6,7 @@ export default function MaterialNotes({ notes, image, closeUp = false }) {
     <section className="section-shell bg-cream" aria-labelledby="materials-heading">
       <div className={`site-container grid items-center gap-9 ${image ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-[4.5rem]" : ""}`}>
         {image && (
-          <div className="arch aspect-[4/4.9] overflow-hidden bg-linen">
+          <div className="aspect-[4/4.4] overflow-hidden rounded bg-linen">
             <img
               src={image.url}
               alt=""

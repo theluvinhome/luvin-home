@@ -1,7 +1,7 @@
 /** Delivery, assembly and warranty. Only the filled ones are passed in. */
 export default function ServiceNotes({ notes }) {
   return (
-    <section className="bg-cocoa px-5 py-16 text-dark-text sm:px-8 lg:py-20" aria-labelledby="service-heading">
+    <section className="section-shell bg-cocoa text-dark-text" aria-labelledby="service-heading">
       <div className="site-container">
         <h2 id="service-heading" className="section-title !text-dark-text">From our place to yours</h2>
         <dl className="mt-9 grid gap-8 md:auto-cols-fr md:grid-flow-col md:gap-12">

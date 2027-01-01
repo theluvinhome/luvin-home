@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import Breadcrumb from "../components/Breadcrumb";
+import PageHead from "../components/PageHead";
+import Steps from "../components/Steps";
 import ConsultationForm from "../components/form/ConsultationForm";
 import { useContentQuery } from "../hooks/useContentQuery";
 import { cmsImageSrcSet, cmsImageUrl } from "../lib/cmsImage";
@@ -37,21 +38,14 @@ export default function ServiceDetailPage() {
     <>
       <section className="page-shell bg-cream">
         <div className="site-container">
-          <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Services", to: "/services" }, { label: service.name }]} />
-
-          <div className="mt-8 max-w-2xl">
-            <p className="eyebrow">Services</p>
-            <h1 className="section-title head-gap">
-              {service.name}
-            </h1>
-            <span className="mt-6 block h-px w-14 bg-clay" aria-hidden="true" />
-            <p className="mt-6 text-[1.05rem] leading-8 text-umber">
-              {service.summary}
-            </p>
-          </div>
+          <PageHead
+            items={[{ label: "Home", to: "/" }, { label: "Services", to: "/services" }, { label: service.name }]}
+            title={service.name}
+            intro={service.summary}
+          />
 
           {heroUrl && (
-            <div className="mt-12 aspect-[21/9] overflow-hidden rounded-[1.25rem] border border-oat/80 bg-linen">
+            <div className="mb-12 aspect-[21/9] overflow-hidden rounded bg-linen lg:mb-16">
               <img
                 src={heroUrl}
                 srcSet={cmsImageSrcSet(service.heroImage, [800, 1200, 1600])}
@@ -63,26 +57,17 @@ export default function ServiceDetailPage() {
           )}
 
           {service.processSteps?.length > 0 && (
-            <div className="mt-16 lg:mt-24">
-              <p className="eyebrow">Our Process</p>
-              <ol className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-                {service.processSteps.map((processStep, index) => (
-                  <li key={processStep.title} className="border-t border-oat pt-6">
-                    <span className="font-display text-[2.25rem] font-medium leading-none text-clay">{String(index + 1).padStart(2, "0")}</span>
-                    <h3 className="mt-4 font-display text-[1.5rem] font-medium leading-tight text-cocoa">{processStep.title}</h3>
-                    <p className="mt-2 text-[0.95rem] leading-7 text-umber">{processStep.description}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <>
+              <h2 className="sr-only">How we work</h2>
+              <Steps items={service.processSteps.map(({ title, description }) => ({ title, text: description }))} />
+            </>
           )}
         </div>
       </section>
 
       <section className="section-shell bg-linen">
         <div className="site-container">
-          <p className="eyebrow">Start a Consultation</p>
-          <h2 className="section-title head-gap">
+          <h2 className="section-title">
             Tell us about your space.
           </h2>
           <div className="mt-10 max-w-2xl">

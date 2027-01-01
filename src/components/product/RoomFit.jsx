@@ -1,4 +1,4 @@
-import { DEFAULT_ROOM, roomFit } from "../../lib/roomFit";
+import { DEFAULT_ROOM, roomFit, tableVerdict } from "../../lib/roomFit";
 import RoomCheck from "./RoomCheck";
 import RoomPlan from "./RoomPlan";
 import TableDimensions from "./TableDimensions";
@@ -8,18 +8,10 @@ const SLIDERS = [
   { key: "length", label: "Length", min: 180, max: 400 },
 ];
 
-function verdict({ level, tightest }) {
-  const space = `About ${tightest} cm on the tightest side.`;
-  if (level === "none") return ["It will not fit", "The table is too large for this space. Ask us about other sizes."];
-  if (level === "tight") return ["It will feel tight", `${space} Placing the table against a wall may work better. Ask us before you order.`];
-  if (level === "fits") return ["It fits", `${space} That is enough to pull out a chair, with less room to walk behind it.`];
-  return ["It fits comfortably", `${space} People can walk past while others are seated.`];
-}
-
 /** The room check for a rectangular table. */
 export default function RoomFit({ size, room, onRoomChange, whatsAppLink }) {
   const current = room || DEFAULT_ROOM;
-  const [title, detail] = verdict(roomFit(size, current));
+  const [title, detail] = tableVerdict(roomFit(size, current));
 
   return (
     <RoomCheck

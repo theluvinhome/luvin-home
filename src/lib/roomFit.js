@@ -1,4 +1,4 @@
-import { isListed } from "./homeProducts.js";
+import { isListed, landscapeFirst, landscapeFromUrl } from "./homeProducts.js";
 
 /**
  * Room check for rectangular tables and for sofas against a wall. All sizes in centimetres.
@@ -73,4 +73,36 @@ export function sofaForWall(products, product, wall) {
     .map((item) => ({ product: item, size: usableSofaSize(item) }))
     .filter(({ size }) => size && size.width <= wall)
     .sort((a, b) => b.size.width - a.size.width)[0] || null;
+}
+
+export const MAX_FIT_PIECES = 6;
+
+/** The homepage's choices: every listed product with a complete size, in the order of the product cards. */
+export function fitPieces(products) {
+  const sized = products
+    .filter((product) => isListed(product) && (usableTableSize(product) || usableSofaSize(product)))
+    .sort((a, b) => (a.displayOrder ?? 100) - (b.displayOrder ?? 100));
+  return landscapeFirst(sized, (product) => landscapeFromUrl(product.mainImage)).slice(0, MAX_FIT_PIECES).map((product) => {
+    const table = usableTableSize(product);
+    return { product, table, sofa: table ? null : usableSofaSize(product) };
+  });
+}
+
+/** The answer for a table as [title, detail], from roomFit. */
+export function tableVerdict({ level, tightest }) {
+  const space = `About ${tightest} cm on the tightest side.`;
+  if (level === "none") return ["It will not fit", "The table is too large for this space. Ask us about other sizes."];
+  if (level === "tight") return ["It will feel tight", `${space} Placing the table against a wall may work better. Ask us before you order.`];
+  if (level === "fits") return ["It fits", `${space} That is enough to pull out a chair, with less room to walk behind it.`];
+  return ["It fits comfortably", `${space} People can walk past while others are seated.`];
+}
+
+/** The answer for a sofa as [title, detail], from sofaFit. */
+export function sofaVerdict({ kind, width, depth }, { level, side, front, over }) {
+  if (level === "wide") return ["It is too wide for this wall", `The ${kind} is ${width} cm wide, ${over} cm more than your wall.`];
+  if (level === "none") return ["It is too deep for this room", `The ${kind} is ${depth} cm deep, which leaves no space in front.`];
+  const space = side > 0 ? `About ${side} cm is left on each side and ${front} cm in front.` : `It fills the whole wall, with ${front} cm in front.`;
+  if (level === "tight") return ["It will feel tight", `${space} That is little room to walk past. Ask us before you order.`];
+  if (level === "fits") return ["It fits", `${space} One person can walk past, with little room for a coffee table.`];
+  return ["It fits comfortably", `${space} People can walk past while others are seated.`];
 }
