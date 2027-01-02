@@ -98,7 +98,7 @@ export function ContentPage() {
         <section className="admin-panel admin-form-section"><div><p className="admin-eyebrow">HERO</p><h2>First impression</h2></div><div className="admin-form-grid">
           <Field label="Hero style" hint="Arch: text with an arch photo frame. Full-bleed: a large photo behind the text (use it once real photography is in). Room: a wide photo, the text below."><select value={form.heroStyle} onChange={(event) => update('heroStyle', event.target.value)}><option value="arch">Arch</option><option value="fullbleed">Full-bleed</option><option value="room">Room</option></select></Field>
           <Field label="Full-bleed overlay" hint={`Darkness of the veil over a full-bleed photo: ${form.heroOverlay}% (20-60). Only used with the full-bleed style.`}><input type="range" min="20" max="60" step="5" value={form.heroOverlay} onChange={(event) => update('heroOverlay', Number(event.target.value))}/></Field>
-          <Field label="Badge" hint="The small line above the headline. Not shown with the Room style."><input maxLength={120} value={form.heroEyebrow} onChange={(event) => update('heroEyebrow', event.target.value)}/></Field>
+          <Field label="Badge" hint="The small line above the headline. Only shown with the Full-bleed style."><input maxLength={120} value={form.heroEyebrow} onChange={(event) => update('heroEyebrow', event.target.value)}/></Field>
           <Field label="Headline" wide><input required maxLength={160} value={form.heroTitle} onChange={(event) => update('heroTitle', event.target.value)}/></Field>
           <Field label="Subheadline" wide><textarea rows={3} maxLength={400} value={form.heroDescription} onChange={(event) => update('heroDescription', event.target.value)}/></Field>
         </div></section>

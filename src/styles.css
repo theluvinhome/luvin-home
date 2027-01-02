@@ -191,24 +191,17 @@ section[id] {
 
   /* The logo's oval, as a photo frame: a full arch on top, softly rounded below. */
   .arch {
-    border-radius: 999px 999px 20px 20px;
+    border-radius: 999px 999px 4px 4px;
   }
 
-  /* Product lists. cqw is the list's own width, so a landscape photo (two columns) and the portrait photos (one
-     column) beside it get exactly the same height. */
+  /* Product lists: equal photos under a low arch. */
   .product-grid {
-    @apply grid grid-cols-2 gap-x-3.5 gap-y-9 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-[3.25rem];
-    container-type: inline-size;
+    @apply grid grid-cols-2 gap-x-3.5 gap-y-9 md:grid-cols-3 md:gap-x-6 lg:gap-x-9 lg:gap-y-14;
   }
 
   .product-shot {
-    height: calc((100cqw - 0.875rem) / 1.5);
-  }
-
-  @media (min-width: 1024px) {
-    .product-shot {
-      height: calc((100cqw - 4.5rem) / 3);
-    }
+    aspect-ratio: 10 / 9;
+    border-radius: 50% 50% 4px 4px / 24% 24% 4px 4px;
   }
 
   /* A row of photos that stops on each photo, without a scrollbar. */

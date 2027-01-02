@@ -349,7 +349,7 @@ test('editorial rhythm: one section padding, the page itself never snaps, one sh
 
   const home = readFileSync(new URL('../src/pages/HomePage.jsx', import.meta.url), 'utf8')
   assert.match(home, /min-h-\[calc\(100svh-var\(--header-h\)\)\]/, 'the hero is one full screen below the header')
-  assert.match(home, /<BeliefSection vision=/, 'the vision and the mission share one dark band')
+  assert.match(home, /<VisionSection vision=\{vision\} \/>\s*<MissionSection mission=\{mission\} \/>/, 'the vision is a light section, followed by the dark LUVIN band')
   assert.match(home, /heroStyle === "fullbleed"/)
   // A landscape photo in a tall arch is scaled to the frame's height, so it needs ~860px of width, not the frame's 416px.
   assert.match(home, /sizes="\(min-width: 1024px\) 860px, 170vw"/, 'the arch hero asks for a sharp enough file')

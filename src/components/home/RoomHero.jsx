@@ -13,10 +13,11 @@ export default function RoomHero({ homepage, hasCollection }) {
   const [failedUrl, setFailedUrl] = useState("");
 
   useEffect(() => {
-    const measure = () => setFrame({ width: frameRef.current.clientWidth, height: frameRef.current.clientHeight });
+    const box = frameRef.current;
+    const measure = () => setFrame({ width: box.clientWidth, height: box.clientHeight });
     measure();
     const observer = new window.ResizeObserver(measure);
-    observer.observe(frameRef.current);
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
 

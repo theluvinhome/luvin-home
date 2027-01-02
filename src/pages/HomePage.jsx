@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import HomeCollection from "../components/home/HomeCollection";
 import RoomChoice from "../components/home/RoomChoice";
 import RoomHero from "../components/home/RoomHero";
@@ -38,12 +37,15 @@ function Hero({ homepage }) {
 
   const text = (
     <div className={fullBleed ? "max-w-2xl" : ""}>
-      <p className={`eyebrow flex items-center gap-4 ${fullBleed ? "!text-gold-soft" : ""}`}>
-        <span className={`h-px w-10 ${fullBleed ? "bg-gold-soft" : "bg-clay"}`} aria-hidden="true" />
-        <span>✦ {homepage.heroEyebrow}</span>
-      </p>
+      {fullBleed && (
+        <p className="eyebrow mb-6 flex items-center gap-4 !text-gold-soft">
+          <span className="h-px w-10 bg-gold-soft" aria-hidden="true" />
+          <span>✦ {homepage.heroEyebrow}</span>
+        </p>
+      )}
       <h1
-        className={`mt-6 font-display text-[clamp(2.75rem,5.4vw,4.625rem)] font-medium leading-[1.02] tracking-[-0.01em] ${fullBleed ? "max-w-[16ch] text-dark-text" : "max-w-[14ch] text-cocoa sm:max-w-[16ch]"}`}      >
+        className={`font-display text-[clamp(2.7rem,5.2vw,4.6rem)] font-medium leading-[1.02] tracking-[-0.01em] ${fullBleed ? "max-w-[16ch] text-dark-text" : "text-balance text-cocoa"}`}
+      >
         {before}
         {emphasis && <em className={`font-medium italic ${fullBleed ? "text-gold-soft" : "text-clay-strong"}`}>{emphasis}</em>}
         {after}
@@ -57,10 +59,9 @@ function Hero({ homepage }) {
           className={fullBleed ? "btn-primary !bg-cream !text-cocoa hover:!bg-linen" : "btn-primary"}
         >
           {homepage.heroPrimaryCtaLabel || "Explore the collection"}
-          <ArrowRight size={15} aria-hidden="true" />
         </SmartLink>
         <Link to="/contact" className={fullBleed ? "link-gold !border-gold-soft !text-dark-text hover:!text-gold-soft" : "link-gold"}>
-          Plan your space <span aria-hidden="true">→</span>
+          Plan your space
         </Link>
       </div>
     </div>
@@ -99,14 +100,15 @@ function Hero({ homepage }) {
 
   return (
     <section id="home" className="safe-x bg-cream px-5 pt-[var(--header-h)] sm:px-8">
-      <div className="site-container grid min-h-[calc(100svh-var(--header-h))] items-center gap-14 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-16">
+      <div className="site-container grid items-center gap-10 pb-[4.75rem] pt-8 lg:min-h-[min(42.5rem,calc(100svh-var(--header-h)))] lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:pb-16 lg:pt-12">
         {text}
 
-        <div className="group relative mx-auto w-full max-w-[26rem] lg:justify-self-center lg:pr-6">
-          <div className="relative mx-auto w-full max-w-[26rem]">
+        {/* The padding keeps the gold arch, which sits to the right, inside the page. */}
+        <div className="mx-auto w-full max-w-[27.25rem] pr-4 sm:pr-5">
+          <div className="relative">
             {/* A thin gold arch, offset behind the photo. */}
-            <div className="arch absolute inset-0 translate-x-4 translate-y-4 border border-clay sm:translate-x-5 sm:translate-y-5" aria-hidden="true" />
-            <div className="arch relative h-[26rem] overflow-hidden bg-linen sm:h-[33.75rem] lg:h-[min(33.75rem,64svh)]">
+            <div className="arch absolute inset-0 translate-x-3.5 translate-y-3.5 border border-clay sm:translate-x-5 sm:translate-y-5" aria-hidden="true" />
+            <div className="arch relative h-[26rem] overflow-hidden bg-linen sm:h-[33rem]">
               <img
                 src={heroImage}
                 srcSet={heroSrcSet}
@@ -117,7 +119,7 @@ function Hero({ homepage }) {
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className="media-zoom h-full w-full object-cover object-[58%_center]"
+                className="h-full w-full object-cover object-[58%_center]"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
                 }}
@@ -162,23 +164,35 @@ function OrderSection() {
   );
 }
 
-/** The vision as the heading of a dark band, with the mission below it: one column per letter of LUVIN. */
-function BeliefSection({ vision, mission }) {
+function VisionSection({ vision }) {
   return (
-    <section id="vision" className="section-shell bg-cocoa text-dark-text" aria-labelledby="vision-heading">
+    <section id="vision" className="section-shell bg-form-card text-center" aria-labelledby="vision-heading">
       <div className="site-container">
-        <h2 id="vision-heading" className="section-title max-w-[17em] !text-dark-text">{vision}</h2>
-        <ol id="mission" className="content-gap grid gap-x-7 gap-y-7 lg:grid-cols-5 lg:gap-y-12">
-          {mission.map((line, index) => {
-            const { letter, lead, description } = splitMissionLine(line);
-            return (
-              <li key={`${index}-${line}`} className="grid grid-cols-[3.6rem_1fr] lg:block">
-                <span className="row-span-2 font-display text-5xl font-medium leading-none text-gold-soft lg:text-[3.6rem]" aria-hidden="true">{letter}</span>
-                <h3 className="mt-1.5 font-display text-2xl font-medium leading-tight text-dark-text lg:mt-3">{lead}</h3>
-                {description && <p className="mt-1.5 leading-7 text-dark-muted">{description}</p>}
-              </li>
-            );
-          })}
+        <h2 id="vision-heading" className="text-umber">Our vision</h2>
+        <p className="mx-auto mt-[1.125rem] max-w-[17em] text-balance font-display text-[clamp(2.1rem,4.4vw,3.75rem)] font-medium italic leading-[1.2] text-cocoa">{vision}</p>
+      </div>
+    </section>
+  );
+}
+
+/** One column per mission line; the first letters spell LUVIN. */
+function MissionSection({ mission }) {
+  const lines = mission.map(splitMissionLine);
+  return (
+    <section id="mission" className="section-shell bg-cocoa text-dark-text" aria-labelledby="mission-heading">
+      <div className="site-container">
+        <h2 id="mission-heading" className="text-center text-dark-muted">Our mission</h2>
+        <p className="mt-3 pl-[0.5em] text-center font-display text-[clamp(2.1rem,3.6vw,3.125rem)] font-medium leading-[1.1] tracking-[0.5em] text-gold-soft" aria-hidden="true">
+          {lines.map(({ letter }) => letter).join("")}
+        </p>
+        <ol className="mt-9 grid lg:mt-14 lg:grid-cols-5">
+          {lines.map(({ letter, lead, description }, index) => (
+            <li key={`${index}-${lead}`} className="grid grid-cols-[4.5rem_1fr] border-t border-gold-soft/30 py-[1.375rem] lg:block lg:border-l lg:border-t-0 lg:px-6 lg:py-2 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0">
+              <span className="row-span-2 font-display text-[3.6rem] font-medium leading-none text-gold-soft lg:text-[clamp(4rem,6vw,5.25rem)]" aria-hidden="true">{letter}</span>
+              <h3 className="mt-1 font-display text-2xl font-medium leading-tight text-dark-text lg:mt-4">{lead}</h3>
+              {description && <p className="mt-1 leading-7 text-dark-muted lg:mt-2.5">{description}</p>}
+            </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -203,7 +217,8 @@ export default function HomePage() {
       {sizedPieces.length > 0 && <RoomChoice pieces={sizedPieces} />}
       <SpacesSection segments={segments} />
       <OrderSection />
-      <BeliefSection vision={vision} mission={mission} />
+      <VisionSection vision={vision} />
+      <MissionSection mission={mission} />
     </>
   );
 }
