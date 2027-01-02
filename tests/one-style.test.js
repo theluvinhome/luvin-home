@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {fillRow, landscapeFirst} from '../src/lib/homeProducts.js'
+import {landscapeFirst} from '../src/lib/homeProducts.js'
 import {DEFAULT_LIVING_ROOM, DEFAULT_ROOM, fitPieces, MAX_FIT_PIECES, roomFit, sofaFit, sofaVerdict, tableVerdict} from '../src/lib/roomFit.js'
 
 const photo = (shape) => ({url: `https://x/image-abc-${shape === 'wide' ? '1536x1024' : '1024x1536'}-jpg-abc.webp`})
@@ -40,12 +40,7 @@ test('the answers for the live sizes in the starting rooms', () => {
   assert.deepEqual(sofaVerdict(wide, sofaFit(wide, DEFAULT_LIVING_ROOM)), ['It is too wide for this wall', 'The sofa is 380 cm wide, 30 cm more than your wall.'])
 })
 
-test('one row: a landscape photo takes two of the four columns, and earlier products go first', () => {
+test('landscape photos first: the given order stays within each shape', () => {
   const wide = (name) => name.startsWith('w')
-  assert.deepEqual(fillRow(['a', 'w1', 'b', 'c'], wide), ['a', 'w1', 'b'])
-  assert.deepEqual(fillRow(['w1', 'w2', 'a'], wide), ['w1', 'w2'])
-  assert.deepEqual(fillRow(['a', 'w1', 'w2', 'b'], wide), ['a', 'w1', 'b'], 'a photo that is too wide is passed over')
-  assert.deepEqual(fillRow(['a', 'b', 'c', 'd', 'e'], wide), ['a', 'b', 'c', 'd'])
-  assert.deepEqual(fillRow([], wide), [])
   assert.deepEqual(landscapeFirst(['a', 'w1', 'b', 'w2'], wide), ['w1', 'w2', 'a', 'b'])
 })

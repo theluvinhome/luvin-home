@@ -10,7 +10,7 @@ export default function RelatedProducts({ product, products }) {
     return products
       .filter((item) => item !== product && productSlug(item) !== productSlug(product) && isListed(item))
       .sort((a, b) => same(b) - same(a))
-      .slice(0, 8);
+      .slice(0, 4);
   }, [product, products]);
 
   if (!related.length) return null;

@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { Check, Heart, Scale } from "lucide-react";
 import ProductVisualPlaceholder from "./ProductVisualPlaceholder";
+import { createWhatsAppLink } from "../config/contact";
 import { SHOW_WISHLIST_COMPARE } from "../config/features";
 import { useSavedProducts } from "../context/SavedProductsContext";
 import { colourSwatch } from "../data/colourSwatches";
-import { useLandscape } from "../hooks/useLandscape";
+import { askMessage } from "../lib/ask";
 import { cmsImageSrcSet } from "../lib/cmsImage";
 import { availabilityNote, erpVariants } from "../lib/erpVariants";
-import { fillRow, landscapeFirst } from "../lib/homeProducts";
 import { productSlug } from "../lib/slug";
 
 /** Wishlist and Compare, hidden until SHOW_WISHLIST_COMPARE is on. */
@@ -29,7 +29,8 @@ function SaveButtons({ slug }) {
   );
 }
 
-function ProductCard({ product, wide }) {
+function ProductCard({ product, className = "" }) {
+  const { siteSettings } = /** @type {any} */ (useOutletContext());
   const [failedUrl, setFailedUrl] = useState("");
   const name = product.name?.trim() || "Untitled product";
   const photo = product.mainImageUrl && product.mainImageUrl !== failedUrl ? product.mainImageUrl : "";
@@ -37,14 +38,15 @@ function ProductCard({ product, wide }) {
   const note = availabilityNote(product);
 
   return (
-    <li className={`min-w-0 ${wide ? "col-span-2" : ""}`}>
+    <li className={`flex min-w-0 flex-col ${className}`}>
       <Link to={`/products/${productSlug(product)}`} className="group block">
-        <div className="product-shot relative overflow-hidden rounded bg-linen">
+        <div className="product-shot relative overflow-hidden bg-linen">
           {photo ? (
             <img
               src={photo}
               srcSet={cmsImageSrcSet(product.mainImage, [450, 900, 1350])}
-              sizes={wide ? "(min-width: 1024px) 590px, 95vw" : "(min-width: 1024px) 285px, 48vw"}
+              /* A landscape photo is scaled to the frame's height, so it needs about a third more than the frame's width. */
+              sizes="(min-width: 1024px) 510px, (min-width: 768px) 44vw, 64vw"
               alt={product.mainImage?.altText || name}
               loading="lazy"
               decoding="async"
@@ -55,7 +57,8 @@ function ProductCard({ product, wide }) {
             <ProductVisualPlaceholder category={product.category} fill />
           )}
         </div>
-        <h3 className="mt-3.5 font-display text-[1.4rem] font-medium leading-[1.12] text-cocoa transition-colors duration-200 [font-variant-numeric:lining-nums] [overflow-wrap:anywhere] group-hover:text-gold-deep lg:mt-4 lg:text-[1.6rem]">
+        {product.category && <p className="mt-3 text-[0.88rem] leading-normal text-umber lg:mt-[1.125rem] lg:text-[0.95rem]">{product.category}</p>}
+        <h3 className="mt-0.5 font-display text-[1.4rem] font-medium leading-[1.12] text-cocoa transition-colors duration-200 [font-variant-numeric:lining-nums] [overflow-wrap:anywhere] group-hover:text-gold-deep lg:text-[1.6rem]">
           {name}
         </h3>
       </Link>
@@ -73,24 +76,30 @@ function ProductCard({ product, wide }) {
         </ul>
       )}
       {note && <p className="mt-1.5 text-[0.95rem] font-normal text-clay-strong">{note}</p>}
+      <a
+        href={createWhatsAppLink(askMessage(product), siteSettings?.whatsAppNumber)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Ask on WhatsApp about ${name}`}
+        className="mt-auto inline-flex min-h-[44px] items-center self-start pt-1.5 text-[0.7rem] font-medium uppercase tracking-[0.08em] text-cocoa transition-colors duration-200 hover:text-gold-deep lg:text-[0.75rem] lg:tracking-[0.14em]"
+      >
+        <span className="border-b border-clay">Ask on WhatsApp</span>
+      </a>
       {SHOW_WISHLIST_COMPARE && <SaveButtons slug={productSlug(product)} />}
     </li>
   );
 }
 
 /**
- * The one way products are listed: landscape photos first and two columns wide, portrait photos after them,
- * every photo in a row equally tall, without prices. `oneRow` shows only as many products as fill a desktop row.
+ * The one way products are listed: equal arched photos in the given order, without prices.
+ * `oneRow` shows one full row: three products, or two rows of two on a phone.
  * @param {{products: any[], oneRow?: boolean, className?: string}} props
  */
 export default function ProductGrid({ products, oneRow = false, className = "" }) {
-  const landscape = useLandscape(products);
-  const shown = oneRow ? fillRow(products, landscape) : products;
-
   return (
     <ul className={`product-grid ${className}`}>
-      {landscapeFirst(shown, landscape).map((product, index) => (
-        <ProductCard key={product._id || `${productSlug(product)}-${index}`} product={product} wide={landscape(product)} />
+      {(oneRow ? products.slice(0, 4) : products).map((product, index) => (
+        <ProductCard key={product._id || `${productSlug(product)}-${index}`} product={product} className={oneRow && index === 3 ? "md:hidden" : ""} />
       ))}
     </ul>
   );

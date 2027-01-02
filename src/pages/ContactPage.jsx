@@ -28,7 +28,7 @@ export default function ContactPage() {
       <div className="site-container">
         <PageHead
           items={[{ label: "Home", to: "/" }, { label: "Contact" }]}
-          title="Let's talk about your space."
+          title={<>Let&apos;s talk about <em className="text-clay-strong">your space.</em></>}
           intro="Tell us a little about your space, or chat with us directly on WhatsApp."
         />
         <div className="grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-[4.5rem]">

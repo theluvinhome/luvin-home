@@ -27,14 +27,3 @@ export function landscapeFromUrl(image) {
 
 /** Landscape photos first; within each shape the given order stays. */
 export const landscapeFirst = (products, landscape) => [...products.filter((product) => landscape(product)), ...products.filter((product) => !landscape(product))];
-
-/** The first products that together fill one row: a landscape photo takes two columns, a portrait photo one. */
-export function fillRow(products, landscape, columns = 4) {
-  let free = columns;
-  return products.filter((product) => {
-    const span = landscape(product) ? 2 : 1;
-    if (span > free) return false;
-    free -= span;
-    return true;
-  });
-}
